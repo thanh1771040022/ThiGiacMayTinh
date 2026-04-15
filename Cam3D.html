@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>✨ KÍNH 3D PRO · UX PREMIUM ✨</title>
+    
+    <!-- Three.js cho AR Mode -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+    <style>
+        :root {
+            --primary: #a78bfa;
+            --secondary: #f472b6;
+            --accent: #22d3ee;
+            --bg: #03050b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body, html {
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at 30% 30%, #13111f, #03050b);
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            overflow: hidden;
+        }
+
+        /* ✦ BACKGROUND ✦ */
+        .bg-aurora {
+            position: fixed; inset: 0; z-index: 0;
+            background: 
+                radial-gradient(circle at 20% 40%, rgba(120, 80, 220, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.1) 0%, transparent 45%);
+            animation: auroraShift 18s infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes auroraShift {
+            0% { opacity: 0.6; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* LOADING */
+        #loading {
+            position: fixed; inset: 0; z-index: 100;
+            background: #05070e;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            color: #fff; gap: 24px;
+            transition: opacity 0.8s;
+        }
+        #loading.hidden { opacity: 0; pointer-events: none; }
+        .spinner-ring {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #a78bfa, #f472b6, #22d3ee, #a78bfa);
+            mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+            animation: spin 1.2s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* MAIN */
+        .video-container {
+            position: relative; width: 100vw; height: 100vh; z-index: 2;
+        }
+        .input_video { display: none; }
+        .output_canvas {
+            width: 100%; height: 100%; object-fit: cover;
+            transform: scaleX(-1); cursor: crosshair;
+        }
+
+        /* ✦ TUTORIAL ✦ */
+        #tutorial-overlay {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(5, 7, 14, 0.95);
+            backdrop-filter: blur(20px);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: opacity 0.6s;
+            color: white;
+        }
+        #tutorial-overlay.hidden {
+            opacity: 0; pointer-events: none;
+        }
+        .tutorial-step {
+            text-align: center; max-width: 600px;
+            padding: 20px;
+        }
+        .gesture-demo {
+            display: flex; gap: 40px; margin: 30px 0;
+            justify-content: center;
+        }
+        .demo-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(167,139,250,0.3);
+            border-radius: 24px; padding: 25px;
+            backdrop-filter: blur(10px);
+            min-width: 200px;
+        }
+        .demo-emoji { font-size: 4rem; margin-bottom: 10px; }
+        .tutorial-btn {
+            background: linear-gradient(135deg, #a78bfa, #f472b6);
+            border: none; padding: 14px 40px; border-radius: 50px;
+            color: white; font-weight: bold; font-size: 1.1rem;
+            cursor: pointer; margin-top: 20px;
+            box-shadow: 0 0 30px rgba(167,139,250,0.5);
+            transition: 0.2s;
+        }
+        .tutorial-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(167,139,250,0.8);
+        }
+
+        /* ✦ STYLE PANEL ✦ */
+        #style-panel {
+            position: fixed; left: 20px; top: 50%;
+            transform: translateY(-50%);
+            z-index: 30;
+            background: rgba(15, 20, 30, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 15px 10px;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .style-btn {
+            width: 50px; height: 50px; border-radius: 16px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.5rem;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.3);
+            color: white;
+        }
+        .style-btn.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 25px currentColor;
+            transform: scale(1.1);
+        }
+
+        /* ✦ GALLERY ✦ */
+        #gallery-panel {
+            position: fixed; right: 20px; top: 50%;
+            transform: translateY(-50%);
+            z-index: 30;
+            background: rgba(15, 20, 30, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 15px;
+            max-height: 70vh;
+            overflow-y: auto;
+            width: 120px;
+        }
+        .gallery-title {
+            color: white; font-size: 0.8rem; text-align: center;
+            margin-bottom: 10px; opacity: 0.8;
+        }
+        .gallery-grid {
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .gallery-item {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: 0.2s;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .gallery-item:hover {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+        .gallery-delete {
+            position: absolute; top: -5px; right: -5px;
+            background: #ef4444; color: white; border-radius: 50%;
+            width: 22px; height: 22px; font-size: 14px;
+            border: none; cursor: pointer; opacity: 0;
+            transition: 0.2s; display: flex; align-items: center;
+            justify-content: center; font-weight: bold;
+        }
+        .gallery-item:hover .gallery-delete { opacity: 1; }
+
+        /* ✦ HUD ✦ */
+        #hud {
+            position: fixed; bottom: 30px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; gap: 16px; z-index: 20;
+            transition: opacity 0.4s;
+        }
+        #hud.hidden { opacity: 0; pointer-events: none; }
+        .gesture-card {
+            background: rgba(15, 20, 30, 0.45);
+            border: 1.2px solid rgba(200, 180, 255, 0.3);
+            backdrop-filter: blur(18px);
+            border-radius: 32px;
+            padding: 12px 22px;
+            display: flex; align-items: center; gap: 15px;
+            color: #f0eaff; font-size: 0.9rem;
+        }
+        .gesture-card .emoji { font-size: 1.8rem; }
+
+        #gesture-tag {
+            position: fixed; top: 25px; left: 50%; transform: translateX(-50%);
+            background: rgba(20, 15, 40, 0.6);
+            border: 1.5px solid rgba(167, 139, 250, 0.7);
+            backdrop-filter: blur(14px);
+            padding: 8px 28px; border-radius: 60px;
+            color: #ede9fe; font-weight: 700;
+            z-index: 30; opacity: 0; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+        #gesture-tag.visible { opacity: 1; }
+
+        #help-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 50px; height: 50px; border-radius: 25px;
+            background: rgba(167,139,250,0.3); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white; font-size: 24px; cursor: pointer;
+            z-index: 40; display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+        }
+        #help-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+
+        #save-toast {
+            position: fixed; bottom: 110px; left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(34, 197, 94, 0.25);
+            backdrop-filter: blur(16px);
+            border: 1px solid #34d399;
+            padding: 12px 30px; border-radius: 60px;
+            color: #a7f3d0; font-weight: 600;
+            z-index: 40; opacity: 0; transition: 0.25s;
+            pointer-events: none;
+        }
+        #save-toast.visible {
+            opacity: 1; transform: translateX(-50%) translateY(0);
+        }
+
+        #clear-hint {
+            position: fixed; top: 25px; right: 30px;
+            color: rgba(220, 210, 255, 0.7); font-size: 0.8rem;
+            z-index: 25; text-align: right;
+            backdrop-filter: blur(5px); padding: 8px 16px;
+            border-radius: 40px; background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.06);
+            pointer-events: none;
+        }
+
+        /* Particles */
+        #particle-canvas {
+            position: fixed; inset: 0; pointer-events: none; z-index: 5;
+        }
+
+        /* Error screen */
+        #error-screen {
+            display: none; position: fixed; inset: 0; z-index: 100;
+            background: #0b0817; backdrop-filter: blur(16px);
+            flex-direction: column; justify-content: center; align-items: center;
+            color: #fff; gap: 14px; text-align: center; padding: 32px;
+        }
+        #error-screen.visible { display: flex; }
+    </style>
+</head>
+<body>
+
+<div class="bg-aurora"></div>
+<canvas id="particle-canvas"></canvas>
+
+<div id="loading">
+    <div class="spinner-ring"></div>
+    <h2 style="color:white; font-weight:400;">Đang khởi tạo camera...</h2>
+</div>
+
+<div id="error-screen">
+    <div style="font-size:3rem;">📷⚠️</div>
+    <h2 style="color:#fca5a5;">Không thể truy cập Camera</h2>
+    <p style="color:#cbd5e1;">Vui lòng cấp quyền camera và tải lại trang</p>
+</div>
+
+<!-- TUTORIAL -->
+<div id="tutorial-overlay">
+    <div class="tutorial-step" id="tutorial-content">
+        <h2 style="margin-bottom:10px; background:linear-gradient(135deg,#a78bfa,#f472b6); -webkit-background-clip:text; color:transparent;">🎯 CHÀO MỪNG ĐẾN KÍNH 3D PRO</h2>
+        <p style="opacity:0.8; margin-bottom:30px;">Học các cử chỉ trong 3 bước</p>
+        <div class="gesture-demo">
+            <div class="demo-card">
+                <div class="demo-emoji" id="demo-emoji">🖖</div>
+                <div style="font-weight:bold" id="demo-title">TAM GIÁC</div>
+                <div style="font-size:0.8rem; opacity:0.7" id="demo-desc">Cái + Trỏ + Giữa</div>
+            </div>
+        </div>
+        <button class="tutorial-btn" id="tutorial-next">BẮT ĐẦU →</button>
+    </div>
+</div>
+
+<!-- STYLE PANEL -->
+<div id="style-panel">
+    <div class="style-btn active" data-style="cyberpunk">🌐</div>
+    <div class="style-btn" data-style="crystal">💎</div>
+    <div class="style-btn" data-style="neon">⚡</div>
+    <div class="style-btn" data-style="minimal">◻️</div>
+</div>
+
+<!-- GALLERY -->
+<div id="gallery-panel">
+    <div class="gallery-title">📸 THƯ VIỆN</div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+</div>
+
+<!-- MAIN -->
+<div class="video-container">
+    <video class="input_video" autoplay playsinline></video>
+    <canvas class="output_canvas" width="1280" height="720"></canvas>
+</div>
+
+<div id="hud">
+    <div class="gesture-card"><span class="emoji">🖖</span><span>Tam giác</span></div>
+    <div class="gesture-card"><span class="emoji">👆</span><span>L-Frame</span></div>
+    <div class="gesture-card"><span class="emoji">🤙</span><span>Vòng tròn</span></div>
+</div>
+
+<div id="gesture-tag"></div>
+<div id="save-toast">✨ ĐÃ LƯU ẢNH ✨</div>
+<div id="clear-hint">Nhấn màn hình để xóa kính | [Space] chụp ảnh</div>
+<div id="help-btn">?</div>
+
+<script>
+(function(){
+    "use strict";
+    
+    // ==================== GLOBAL VARIABLES ====================
+    const videoEl = document.querySelector('.input_video');
+    const canvasEl = document.querySelector('.output_canvas');
+    const ctx = canvasEl.getContext('2d');
+    const loadingEl = document.getElementById('loading');
+    const errorEl = document.getElementById('error-screen');
+    const hudEl = document.getElementById('hud');
+    const gestureTagEl = document.getElementById('gesture-tag');
+    const saveToastEl = document.getElementById('save-toast');
+    const tutorialOverlay = document.getElementById('tutorial-overlay');
+    
+    const frozenCanvas = document.createElement('canvas');
+    const frozenCtx = frozenCanvas.getContext('2d');
+    
+    let frozenGlass = null;
+    let activeGlass = null;
+    let snapTimer = 0;
+    let lastPos = null;
+    let isCooldown = false;
+    let flashFrames = 0;
+    let lastGesture = null;
+    let currentStyle = 'cyberpunk';
+    
+    const SNAP_DELAY = 2000;
+    const STABILITY_THRESHOLD = 80;
+    
+    // ==================== STYLE CONFIG ====================
+    const glassStyles = {
+        cyberpunk: { borderColor: '#00ffff', glowColor: '#00ffff', glowIntensity: 1.5, lineWidth: 8 },
+        crystal: { borderColor: '#ffffff', glowColor: '#e0e7ff', glowIntensity: 1.0, lineWidth: 6 },
+        neon: { borderColor: '#ff00ff', glowColor: '#ff00ff', glowIntensity: 2.0, lineWidth: 10 },
+        minimal: { borderColor: '#ffffff', glowColor: '#ffffff', glowIntensity: 0.5, lineWidth: 4 }
+    };
+    
+    // ==================== TUTORIAL SYSTEM ====================
+    let tutorialStep = 0;
+    const tutorialSteps = [
+        { emoji: '🖖', title: 'TAM GIÁC', desc: 'Đưa ngón cái + trỏ + giữa, giữ 2s để chụp' },
+        { emoji: '👆', title: 'L-FRAME', desc: 'Hai tay tạo chữ L, tự động thành tứ giác 3D' },
+        { emoji: '🤙', title: 'VÒNG TRÒN', desc: 'Cái + trỏ + út hai tay, kéo dãn để resize' }
+    ];
+    
+    function updateTutorialUI() {
+        const step = tutorialSteps[tutorialStep];
+        document.getElementById('demo-emoji').textContent = step.emoji;
+        document.getElementById('demo-title').textContent = step.title;
+        document.getElementById('demo-desc').textContent = step.desc;
+        const btn = document.getElementById('tutorial-next');
+        btn.textContent = tutorialStep === tutorialSteps.length - 1 ? 'HOÀN THÀNH →' : 'TIẾP THEO →';
+    }
+    
+    document.getElementById('tutorial-next').addEventListener('click', () => {
+        tutorialStep++;
+        if (tutorialStep >= tutorialSteps.length) {
+            tutorialOverlay.classList.add('hidden');
+            localStorage.setItem('tutorialShown', 'true');
+        } else {
+            updateTutorialUI();
+        }
+    });
+    
+    document.getElementById('help-btn').addEventListener('click', () => {
+        tutorialStep = 0;
+        updateTutorialUI();
+        tutorialOverlay.classList.remove('hidden');
+    });
+    
+    // Check first time
+    if (localStorage.getItem('tutorialShown')) {
+        tutorialOverlay.classList.add('hidden');
+    } else {
+        updateTutorialUI();
+    }
+    
+    // ==================== STYLE SYSTEM ====================
+    document.querySelectorAll('.style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentStyle = btn.dataset.style;
+            document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            createParticleBurst(canvasEl.width/2, canvasEl.height/2, 
+                currentStyle === 'neon' ? '#ff00ff' : '#a78bfa');
+        });
+    });
+    
+    // ==================== GALLERY SYSTEM ====================
+    let galleryImages = JSON.parse(localStorage.getItem('glassGallery') || '[]');
+    
+    function updateGallery() {
+        const grid = document.getElementById('gallery-grid');
+        grid.innerHTML = galleryImages.slice(-8).map((img, i) => `
+            <div class="gallery-item" style="background-image: url(${img})" data-index="${i}">
+                <button class="gallery-delete" data-index="${i}">×</button>
+            </div>
+        `).join('');
+        
+        // Add event listeners
+        document.querySelectorAll('.gallery-delete').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(btn.dataset.index);
+                galleryImages.splice(idx, 1);
+                localStorage.setItem('glassGallery', JSON.stringify(galleryImages));
+                updateGallery();
+            });
+        });
+    }
+    
+    function saveToGallery(dataURL) {
+        galleryImages.push(dataURL);
+        if (galleryImages.length > 20) galleryImages.shift();
+        localStorage.setItem('glassGallery', JSON.stringify(galleryImages));
+        updateGallery();
+        saveToastEl.classList.add('visible');
+        setTimeout(() => saveToastEl.classList.remove('visible'), 2000);
+    }
+    
+    updateGallery();
+    
+    // ==================== PARTICLES ====================
+    const particleCanvas = document.getElementById('particle-canvas');
+    const pCtx = particleCanvas.getContext('2d');
+    const particles = [];
+    
+    function createParticleBurst(x, y, color) {
+        for (let i = 0; i < 15; i++) {
+            particles.push({
+                x, y,
+                vx: (Math.random() - 0.5) * 12,
+                vy: (Math.random() - 0.5) * 12,
+                life: 1.0,
+                color: color || '#a78bfa',
+                size: Math.random() * 4 + 2
+            });
+        }
+    }
+    
+    function updateParticles() {
+        particleCanvas.width = window.innerWidth;
+        particleCanvas.height = window.innerHeight;
+        pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+        
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.15;
+            p.vx *= 0.98;
+            p.vy *= 0.98;
+            p.life -= 0.015;
+            
+            if (p.life <= 0 || p.y > particleCanvas.height + 50) {
+                particles.splice(i, 1);
+                continue;
+            }
+            
+            pCtx.globalAlpha = p.life * 0.7;
+            pCtx.beginPath();
+            pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            pCtx.fillStyle = p.color;
+            pCtx.shadowColor = p.color;
+            pCtx.shadowBlur = 15;
+            pCtx.fill();
+        }
+        requestAnimationFrame(updateParticles);
+    }
+    updateParticles();
+    
+    // ==================== GESTURE DETECTION ====================
+    function isFingerExtended(lm, tipIdx, pipIdx) {
+        const wrist = lm[0];
+        const tip = lm[tipIdx];
+        const pip = lm[pipIdx];
+        return Math.hypot(tip.x - wrist.x, tip.y - wrist.y) > 
+               Math.hypot(pip.x - wrist.x, pip.y - wrist.y) * 0.9;
+    }
+    
+    function checkTriangleGesture(lm) {
+        return isFingerExtended(lm, 4, 3) && 
+               isFingerExtended(lm, 8, 6) && 
+               isFingerExtended(lm, 12, 10) &&
+               !isFingerExtended(lm, 16, 14) && 
+               !isFingerExtended(lm, 20, 18);
+    }
+    
+    function checkLFrameGesture(lm) {
+        return isFingerExtended(lm, 4, 3) && 
+               isFingerExtended(lm, 8, 6) &&
+               !isFingerExtended(lm, 12, 10) && 
+               !isFingerExtended(lm, 16, 14) && 
+               !isFingerExtended(lm, 20, 18);
+    }
+    
+    function checkStretchCircleGesture(h1, h2) {
+        return isFingerExtended(h1, 4, 3) && isFingerExtended(h2, 4, 3) &&
+               isFingerExtended(h1, 8, 6) && isFingerExtended(h2, 8, 6) &&
+               !isFingerExtended(h1, 12, 10) && !isFingerExtended(h2, 12, 10) &&
+               !isFingerExtended(h1, 16, 14) && !isFingerExtended(h2, 16, 14) &&
+               isFingerExtended(h1, 20, 18) && isFingerExtended(h2, 20, 18);
+    }
+    
+    // ==================== DRAWING ====================
+    function buildPath(glass) {
+        ctx.beginPath();
+        if (glass.type === 'triangle') {
+            ctx.moveTo(glass.p1.x, glass.p1.y);
+            ctx.lineTo(glass.p2.x, glass.p2.y);
+            ctx.lineTo(glass.p3.x, glass.p3.y);
+        } else if (glass.type === 'quad') {
+            ctx.moveTo(glass.tl.x, glass.tl.y);
+            ctx.lineTo(glass.tr.x, glass.tr.y);
+            ctx.lineTo(glass.br.x, glass.br.y);
+            ctx.lineTo(glass.bl.x, glass.bl.y);
+        } else if (glass.type === 'circle') {
+            ctx.ellipse(glass.cx, glass.cy, glass.rx, glass.ry, glass.angle, 0, Math.PI * 2);
+        }
+        ctx.closePath();
+    }
+    
+    function drawGlass3D(liveImage, glass, progress) {
+        const isSnapped = progress >= 1;
+        const style = glassStyles[currentStyle];
+        
+        ctx.save();
+        
+        if (isSnapped) {
+            buildPath(glass);
+            ctx.shadowColor = '#000000aa';
+            ctx.shadowBlur = 45;
+            ctx.shadowOffsetX = 20;
+            ctx.shadowOffsetY = 20;
+            ctx.fillStyle = '#0a0a1e';
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+        }
+        
+        buildPath(glass);
+        ctx.clip();
+        
+        const zoom = isSnapped ? 1.12 : 1.0;
+        ctx.translate(glass.cx, glass.cy);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-glass.cx, -glass.cy);
+        ctx.drawImage(liveImage, 0, 0, canvasEl.width, canvasEl.height);
+        
+        ctx.restore();
+        
+        // Draw border
+        ctx.save();
+        buildPath(glass);
+        
+        if (isSnapped) {
+            ctx.shadowColor = style.glowColor;
+            ctx.shadowBlur = 30 * style.glowIntensity;
+            ctx.lineWidth = style.lineWidth;
+            ctx.strokeStyle = style.borderColor;
+            ctx.stroke();
+            
+            buildPath(glass);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#ffffff';
+            ctx.shadowBlur = 20;
+            ctx.stroke();
+        } else {
+            const t = Math.min(1, progress);
+            ctx.lineWidth = 3 + 5 * t;
+            ctx.strokeStyle = style.borderColor;
+            ctx.shadowBlur = 15 * t;
+            ctx.shadowColor = style.glowColor;
+            ctx.stroke();
+        }
+        ctx.restore();
+        
+        if (!isSnapped && progress > 0.05) {
+            drawProgressRing(glass, progress);
+        }
+    }
+    
+    function drawProgressRing(glass, progress) {
+        ctx.save();
+        let cx = glass.cx, cy = glass.cy, rx = 100, ry = 100;
+        
+        if (glass.type === 'circle') {
+            rx = glass.rx * 1.3;
+            ry = glass.ry * 1.3;
+        }
+        
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(167,139,250,0.2)';
+        ctx.setLineDash([8, 12]);
+        ctx.stroke();
+        
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, -Math.PI/2, 0, Math.PI * 2 * progress);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#c084fc';
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = '#a78bfa';
+        ctx.stroke();
+        ctx.restore();
+    }
+    
+    function updateGestureTag(name) {
+        if (name !== lastGesture) {
+            lastGesture = name;
+            gestureTagEl.textContent = name || '';
+            gestureTagEl.classList.toggle('visible', !!name);
+        }
+    }
+    
+    // ==================== MAIN LOOP ====================
+    function onResults(results) {
+        if (!loadingEl.classList.contains('hidden')) {
+            loadingEl.classList.add('hidden');
+            setTimeout(() => loadingEl.style.display = 'none', 600);
+        }
+        
+        const w = canvasEl.width = videoEl.videoWidth || 1280;
+        const h = canvasEl.height = videoEl.videoHeight || 720;
+        
+        if (frozenCanvas.width !== w || frozenCanvas.height !== h) {
+            frozenCanvas.width = w;
+            frozenCanvas.height = h;
+        }
+        
+        let currentGestureData = null;
+        let gestureName = null;
+        
+        if (results.multiHandLandmarks?.length > 0) {
+            const hand1 = results.multiHandLandmarks[0];
+            
+            if (checkTriangleGesture(hand1)) {
+                const p1 = { x: hand1[4].x * w, y: hand1[4].y * h };
+                const p2 = { x: hand1[8].x * w, y: hand1[8].y * h };
+                const p3 = { x: hand1[12].x * w, y: hand1[12].y * h };
+                currentGestureData = {
+                    type: 'triangle', p1, p2, p3,
+                    cx: (p1.x + p2.x + p3.x) / 3,
+                    cy: (p1.y + p2.y + p3.y) / 3
+                };
+                gestureName = '🖖 TAM GIÁC';
+            }
+            
+            if (results.multiHandLandmarks.length === 2) {
+                const hand2 = results.multiHandLandmarks[1];
+                const leftHand = hand1[8].x < hand2[8].x ? hand1 : hand2;
+                const rightHand = hand1[8].x < hand2[8].x ? hand2 : hand1;
+                
+                if (checkLFrameGesture(hand1) && checkLFrameGesture(hand2)) {
+                    const tl = { x: leftHand[8].x * w, y: leftHand[8].y * h };
+                    const tr = { x: rightHand[8].x * w, y: rightHand[8].y * h };
+                    const br = { x: rightHand[4].x * w, y: rightHand[4].y * h };
+                    const bl = { x: leftHand[4].x * w, y: leftHand[4].y * h };
+                    const cx = (tl.x + tr.x + br.x + bl.x) / 4;
+                    const cy = (tl.y + tr.y + br.y + bl.y) / 4;
+                    const ex = 1.1;
+                    const expand = p => ({ x: cx + (p.x - cx) * ex, y: cy + (p.y - cy) * ex });
+                    currentGestureData = { 
+                        type: 'quad', 
+                        tl: expand(tl), tr: expand(tr), br: expand(br), bl: expand(bl), 
+                        cx, cy 
+                    };
+                    gestureName = '👆 TỨ GIÁC 3D';
+                } else if (checkStretchCircleGesture(hand1, hand2)) {
+                    const lIdx = { x: leftHand[8].x * w, y: leftHand[8].y * h };
+                    const rIdx = { x: rightHand[8].x * w, y: rightHand[8].y * h };
+                    const lTh = { x: leftHand[4].x * w, y: leftHand[4].y * h };
+                    const rTh = { x: rightHand[4].x * w, y: rightHand[4].y * h };
+                    const lPky = { x: leftHand[20].x * w, y: leftHand[20].y * h };
+                    const rPky = { x: rightHand[20].x * w, y: rightHand[20].y * h };
+                    
+                    const lAnc = { x: (lIdx.x + lTh.x) / 2, y: (lIdx.y + lTh.y) / 2 };
+                    const rAnc = { x: (rIdx.x + rTh.x) / 2, y: (rIdx.y + rTh.y) / 2 };
+                    const cx = (lAnc.x + rAnc.x) / 2;
+                    const cy = (lAnc.y + rAnc.y) / 2;
+                    const rx = Math.hypot(lAnc.x - rAnc.x, lAnc.y - rAnc.y) / 2 * 1.2;
+                    const pinkyMid = { x: (lPky.x + rPky.x) / 2, y: (lPky.y + rPky.y) / 2 };
+                    const ry = Math.hypot(pinkyMid.x - cx, pinkyMid.y - cy) * 1.2;
+                    const angle = Math.atan2(rAnc.y - lAnc.y, rAnc.x - lAnc.x);
+                    
+                    currentGestureData = { type: 'circle', cx, cy, rx, ry, angle };
+                    gestureName = '🤙 VÒNG TRÒN';
+                }
+            }
+        }
+        
+        updateGestureTag(gestureName);
+        
+        let currentProgress = 0;
+        
+        if (currentGestureData) {
+            if (!isCooldown) {
+                if (frozenGlass) frozenGlass = null;
+                
+                if (lastPos) {
+                    const dist = Math.hypot(lastPos.cx - currentGestureData.cx, lastPos.cy - currentGestureData.cy);
+                    if (dist < STABILITY_THRESHOLD) {
+                        if (snapTimer === 0) snapTimer = Date.now();
+                        currentProgress = (Date.now() - snapTimer) / SNAP_DELAY;
+                        if (currentProgress >= 1) {
+                            frozenGlass = currentGestureData;
+                            frozenCtx.drawImage(results.image, 0, 0, w, h);
+                            isCooldown = true;
+                            snapTimer = 0;
+                            currentProgress = 0;
+                            flashFrames = 12;
+                            hudEl.classList.add('hidden');
+                            createParticleBurst(currentGestureData.cx, currentGestureData.cy, 
+                                currentStyle === 'neon' ? '#ff00ff' : '#a78bfa');
+                        }
+                    } else {
+                        snapTimer = 0;
+                        lastPos = currentGestureData;
+                    }
+                } else {
+                    lastPos = currentGestureData;
+                    snapTimer = Date.now();
+                }
+            }
+            activeGlass = currentGestureData;
+        } else {
+            activeGlass = null;
+            lastPos = null;
+            snapTimer = 0;
+            isCooldown = false;
+        }
+        
+        ctx.clearRect(0, 0, w, h);
+        
+        const usesFrozenBg = frozenGlass && !activeGlass;
+        ctx.drawImage(usesFrozenBg ? frozenCanvas : results.image, 0, 0, w, h);
+        
+        if (frozenGlass && !activeGlass) {
+            drawGlass3D(results.image, frozenGlass, 1.0);
+        }
+        
+        if (activeGlass && !isCooldown) {
+            drawGlass3D(results.image, activeGlass, currentProgress);
+        }
+        
+        if (results.multiHandLandmarks && !frozenGlass) {
+            for (const hand of results.multiHandLandmarks) {
+                drawConnectors(ctx, hand, HAND_CONNECTIONS, { color: 'rgba(200,180,255,0.15)', lineWidth: 1.5 });
+                drawLandmarks(ctx, hand, { color: 'rgba(200,180,255,0.3)', lineWidth: 0.8, radius: 2 });
+            }
+        }
+        
+        if (flashFrames > 0) {
+            ctx.fillStyle = `rgba(255,255,255,${flashFrames * 0.08})`;
+            ctx.fillRect(0, 0, w, h);
+            flashFrames--;
+        }
+    }
+    
+    // ==================== INITIALIZE ====================
+    const hands = new Hands({
+        locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+    
+    hands.setOptions({
+        maxNumHands: 2,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5
+    });
+    
+    hands.onResults(onResults);
+    
+    const camera = new Camera(videoEl, {
+        onFrame: async () => { await hands.send({ image: videoEl }); },
+        width: 1280,
+        height: 720
+    });
+    
+    camera.start().catch(err => {
+        console.error('Camera error:', err);
+        loadingEl.style.display = 'none';
+        errorEl.classList.add('visible');
+    });
+    
+    // ==================== EVENT LISTENERS ====================
+    canvasEl.addEventListener('click', () => {
+        if (frozenGlass) {
+            createParticleBurst(frozenGlass.cx, frozenGlass.cy, '#ef4444');
+        }
+        frozenGlass = null;
+        hudEl.classList.remove('hidden');
+    });
+    
+    document.addEventListener('keydown', e => {
+        if (e.code === 'Space') {
+            e.preventDefault();
+            const saveCanvas = document.createElement('canvas');
+            saveCanvas.width = canvasEl.width;
+            saveCanvas.height = canvasEl.height;
+            const sCtx = saveCanvas.getContext('2d');
+            sCtx.translate(saveCanvas.width, 0);
+            sCtx.scale(-1, 1);
+            sCtx.drawImage(canvasEl, 0, 0);
+            const dataURL = saveCanvas.toDataURL('image/png');
+            saveToGallery(dataURL);
+            createParticleBurst(canvasEl.width/2, canvasEl.height/2, '#22d3ee');
+            
+            // Also download
+            const link = document.createElement('a');
+            link.download = `kinh3d-${Date.now()}.png`;
+            link.href = dataURL;
+            link.click();
+        }
+    });
+    
+})();
+</script>
+</body>
+</html>

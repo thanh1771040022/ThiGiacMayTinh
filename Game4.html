@@ -1,0 +1,2658 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THỦY VỰC TỬ THẦN - PHÁP SƯ & CHIẾN BINH</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-main: #87ceeb;
+      --bg-alt: #00b4d8;
+      --bg-deep: #0077b6;
+      --text-main: #023e8a;
+      --text-light: #e0f7fa;
+      --accent: #48cae4;
+      --skull-accent: #8b0000;
+      --panel: rgba(255, 255, 255, 0.15);
+      --card-bg: rgba(10, 30, 50, 0.5);
+      --glow-color: rgba(72, 202, 228, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Quicksand", "Montserrat", Arial, sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Transition Overlay */
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0a1a2a 0%, #1a3a5a 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .transition-overlay.active {
+      opacity: 0.85;
+      pointer-events: all;
+    }
+
+    /* Wave Loader */
+    .wave-loader {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10000;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .wave-loader.active {
+      opacity: 1;
+    }
+
+    .wave-container {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .wave {
+      width: 20px;
+      height: 20px;
+      border: 3px solid #48cae4;
+      border-radius: 50%;
+      animation: wave 1.8s ease-out infinite;
+      box-shadow: 0 0 20px rgba(72, 202, 228, 0.5);
+    }
+
+    .wave:nth-child(2) { animation-delay: 0.3s; }
+    .wave:nth-child(3) { animation-delay: 0.6s; }
+
+    .wave-loader-text {
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-shadow: 0 0 20px rgba(72, 202, 228, 0.8);
+      letter-spacing: 2px;
+    }
+
+    @keyframes wave {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    /* Countdown Display */
+    .countdown-display {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 150px;
+      font-weight: 900;
+      font-family: "Anton", sans-serif;
+      color: #fff;
+      text-shadow: 0 0 40px rgba(72, 202, 228, 0.8), 0 0 80px rgba(2, 62, 138, 0.6), 0 4px 8px rgba(0, 0, 0, 0.3);
+      z-index: 10001;
+      pointer-events: none;
+      letter-spacing: 8px;
+    }
+
+    @keyframes countdownPop {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+      15% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+      30% { transform: translate(-50%, -50%) scale(0.9); }
+      45% { transform: translate(-50%, -50%) scale(1.1); }
+      60% { transform: translate(-50%, -50%) scale(0.95); }
+      75% { transform: translate(-50%, -50%) scale(1.05); }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    /* ========== LEVEL SELECT SCREEN - CẢI TIẾN ========== */
+    .level-select-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #0a1628 0%, #0d2847 50%, #1a4a6e 100%);
+      overflow: hidden;
+      z-index: 14;
+    }
+
+    /* Animated ocean background */
+    .ocean-bg {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(72, 202, 228, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(0, 180, 216, 0.12) 0%, transparent 60%),
+        radial-gradient(circle at 50% 50%, rgba(2, 62, 138, 0.1) 0%, transparent 70%);
+      animation: oceanPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes oceanPulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* Floating particles */
+    .particles-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: floatParticle 15s linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.5; }
+      90% { opacity: 0.5; }
+      100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+    }
+
+    /* Light rays */
+    .light-rays {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent 0px,
+        rgba(255, 255, 255, 0.02) 2px,
+        transparent 4px
+      );
+      animation: lightMove 20s linear infinite;
+    }
+
+    @keyframes lightMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 100px 100px; }
+    }
+
+    /* Main content container */
+    .level-select-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 20px 40px;
+      overflow-y: auto;
+      z-index: 5;
+    }
+
+    /* Header section */
+    .level-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 10px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(72, 202, 228, 0.3);
+      backdrop-filter: blur(10px);
+      background: rgba(10, 30, 50, 0.3);
+      border-radius: 20px;
+    }
+
+    .level-header h1 {
+      font-family: "Anton", sans-serif;
+      font-size: 2.8rem;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(72, 202, 228, 0.6), 0 4px 8px rgba(0, 0, 0, 0.3);
+      margin: 0;
+      letter-spacing: 2px;
+    }
+
+    .level-header p {
+      color: #a0d8ef;
+      font-size: 1.1rem;
+      margin: 5px 0 0;
+    }
+
+    .back-btn {
+      padding: 12px 28px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(72, 202, 228, 0.4);
+      border-radius: 40px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: rgba(72, 202, 228, 0.3);
+      border-color: #48cae4;
+      transform: translateX(-5px);
+      box-shadow: 0 0 20px rgba(72, 202, 228, 0.3);
+    }
+
+    /* Level status */
+    .level-status-badge {
+      display: inline-block;
+      padding: 8px 20px;
+      background: rgba(72, 202, 228, 0.15);
+      border-radius: 30px;
+      color: #7dd3ea;
+      font-weight: 500;
+      border: 1px solid rgba(72, 202, 228, 0.3);
+      margin-top: 10px;
+    }
+
+    /* Cards grid */
+    .level-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+      padding: 10px 0 30px;
+    }
+
+    /* Level Card - Thiết kế mới với ảnh nền 3D */
+    .level-card-new {
+      position: relative;
+      height: 380px;
+      border-radius: 24px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .level-card-new:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 50px rgba(72, 202, 228, 0.3), 0 0 0 2px rgba(72, 202, 228, 0.2);
+      border-color: rgba(72, 202, 228, 0.5);
+    }
+
+    /* Card background image - Mỗi màn một ảnh nền 3D khác nhau */
+    .card-bg-image {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.6s ease;
+    }
+
+    .level-card-new:hover .card-bg-image {
+      transform: scale(1.1);
+    }
+
+    /* Background images cho từng màn */
+    .bg-level1 {
+      background: linear-gradient(135deg, #1a6b8a 0%, #2a9d8f 50%, #87ceeb 100%);
+      position: relative;
+    }
+    .bg-level1::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><radialGradient id="sun"><stop offset="0%" stop-color="%23ffeaa0" stop-opacity="0.8"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs><rect width="400" height="300" fill="url(%23sun)"/><path d="M0,200 Q100,150 200,200 T400,180 L400,300 L0,300 Z" fill="%232a9d8f" opacity="0.5"/><circle cx="50" cy="50" r="3" fill="%23fff" opacity="0.3"/><circle cx="150" cy="80" r="2" fill="%23fff" opacity="0.2"/><circle cx="300" cy="40" r="4" fill="%23fff" opacity="0.25"/></svg>');
+      opacity: 0.4;
+      background-size: cover;
+      animation: bgFloat 8s ease-in-out infinite;
+    }
+
+    .bg-level2 {
+      background: linear-gradient(135deg, #2d6a4f 0%, #40916c 30%, #52b788 60%, #74c69d 100%);
+      position: relative;
+    }
+    .bg-level2::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><path d="M0,150 Q50,120 100,150 T200,140 T300,160 T400,150 L400,300 L0,300 Z" fill="%2340916c" opacity="0.3"/><path d="M0,180 Q80,160 160,190 T320,180 T400,190 L400,300 L0,300 Z" fill="%2352b788" opacity="0.25"/><circle cx="100" cy="100" r="15" fill="%23ffd166" opacity="0.15"/><circle cx="300" cy="80" r="20" fill="%23ffd166" opacity="0.1"/></svg>');
+      opacity: 0.5;
+      background-size: cover;
+      animation: bgFloat 10s ease-in-out infinite;
+    }
+
+    .bg-level3 {
+      background: linear-gradient(135deg, #0b1e33 0%, #1a3a5a 40%, #1e4d6b 70%, #0d2847 100%);
+      position: relative;
+    }
+    .bg-level3::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><path d="M0,220 Q100,200 200,230 T400,220 L400,300 L0,300 Z" fill="%231a3a5a" opacity="0.4"/><path d="M0,250 Q150,230 250,260 T400,250 L400,300 L0,300 Z" fill="%230b1e33" opacity="0.3"/><ellipse cx="200" cy="150" rx="80" ry="30" fill="%23ffffff" opacity="0.03"/></svg>');
+      opacity: 0.6;
+      background-size: cover;
+      animation: bgFloat 12s ease-in-out infinite;
+    }
+
+    .bg-level4 {
+      background: linear-gradient(135deg, #2c3e50 0%, #34495e 30%, #4a627a 60%, #5d7a9a 100%);
+      position: relative;
+    }
+    .bg-level4::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><path d="M0,150 Q60,130 120,160 T240,140 T360,170 T400,150 L400,300 L0,300 Z" fill="%2334495e" opacity="0.3"/><path d="M0,170 Q80,140 160,180 T320,160 T400,180 L400,300 L0,300 Z" fill="%234a627a" opacity="0.2"/><line x1="0" y1="100" x2="400" y2="100" stroke="%23ffffff" stroke-width="0.5" opacity="0.1"/><line x1="0" y1="120" x2="400" y2="120" stroke="%23ffffff" stroke-width="0.3" opacity="0.08"/></svg>');
+      opacity: 0.5;
+      background-size: cover;
+      animation: bgFloat 7s ease-in-out infinite;
+    }
+
+    .bg-level5 {
+      background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 40%, #0d0d2b 70%, #050510 100%);
+      position: relative;
+    }
+    .bg-level5::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="%230a0a1a"/><circle cx="50" cy="50" r="2" fill="%23fff" opacity="0.3"/><circle cx="150" cy="30" r="1.5" fill="%23fff" opacity="0.2"/><circle cx="300" cy="60" r="2.5" fill="%23fff" opacity="0.25"/><circle cx="80" cy="120" r="1" fill="%23fff" opacity="0.15"/><circle cx="350" cy="150" r="1.8" fill="%23fff" opacity="0.2"/><circle cx="200" cy="80" r="3" fill="%23fff" opacity="0.1"/><path d="M0,200 Q100,180 200,210 T400,200 L400,300 L0,300 Z" fill="%231a1a3a" opacity="0.5"/></svg>');
+      opacity: 0.7;
+      background-size: cover;
+      animation: bgFloat 15s ease-in-out infinite;
+    }
+
+    @keyframes bgFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.02); }
+    }
+
+    /* Card overlay gradient */
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.1) 0%,
+        rgba(0, 0, 0, 0.3) 40%,
+        rgba(0, 20, 40, 0.7) 80%,
+        rgba(0, 30, 50, 0.9) 100%
+      );
+      transition: opacity 0.3s ease;
+    }
+
+    .level-card-new:hover .card-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.05) 0%,
+        rgba(0, 0, 0, 0.2) 40%,
+        rgba(0, 30, 60, 0.6) 80%,
+        rgba(0, 40, 70, 0.85) 100%
+      );
+    }
+
+    /* Card content */
+    .card-content {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 25px 20px 20px;
+      z-index: 2;
+    }
+
+    .level-icon {
+      font-size: 2.8rem;
+      margin-bottom: 5px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+
+    .level-title {
+      font-family: "Anton", sans-serif;
+      font-size: 1.8rem;
+      color: #fff;
+      margin: 0 0 8px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      letter-spacing: 1px;
+    }
+
+    .level-desc {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Difficulty badge */
+    .difficulty-badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      backdrop-filter: blur(10px);
+      z-index: 3;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .diff-easy {
+      background: linear-gradient(135deg, #52b788, #2d6a4f);
+      color: #fff;
+    }
+
+    .diff-medium {
+      background: linear-gradient(135deg, #ffb703, #e85d04);
+      color: #fff;
+    }
+
+    .diff-hard {
+      background: linear-gradient(135deg, #dc2f02, #9d0208);
+      color: #fff;
+    }
+
+    .diff-nightmare {
+      background: linear-gradient(135deg, #6a0dad, #2d004f);
+      color: #fff;
+    }
+
+    /* Stats row */
+    .stats-row {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 15px;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .stat-item i {
+      font-size: 1.1rem;
+      color: #48cae4;
+    }
+
+    /* Play button */
+    .play-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #48cae4, #0077b6);
+      border: none;
+      border-radius: 50px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 20px rgba(0, 119, 182, 0.4);
+    }
+
+    .play-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 25px rgba(72, 202, 228, 0.5);
+      background: linear-gradient(135deg, #5dd9f0, #0096c7);
+    }
+
+    .play-btn i {
+      font-size: 1.2rem;
+    }
+
+    /* Footer */
+    .level-footer {
+      text-align: center;
+      padding: 15px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .level-select-container {
+        padding: 15px 20px;
+      }
+      
+      .level-header h1 {
+        font-size: 2rem;
+      }
+      
+      .level-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .level-card-new {
+        height: 350px;
+      }
+    }
+
+    /* ========== KẾT THÚC LEVEL SELECT SCREEN ========== */
+
+    /* Các style khác giữ nguyên từ code trước */
+    .menu-screen {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #87ceeb 0%, #00b4d8 50%, #0077b6 100%);
+      padding: 1rem;
+      z-index: 15;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    .menu-wrap {
+      width: min(94vw, 780px);
+      text-align: center;
+      padding: clamp(18px, 3vw, 34px);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 20px 42px rgba(2, 62, 138, 0.2);
+      animation: slideInUp 0.5s ease-out;
+    }
+
+    .menu-title {
+      font-family: "Anton", sans-serif;
+      font-size: clamp(48px, 8vw, 84px);
+      line-height: 1;
+      letter-spacing: 1px;
+      margin: 0 0 2rem;
+      color: var(--text-main);
+      text-shadow: 0 0 24px rgba(2, 62, 138, 0.18);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .menu-stack {
+      display: grid;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .arcade-menu-btn {
+      width: clamp(300px, 36vw, 400px);
+      height: 68px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.25);
+      color: #03045e;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      animation: slideInRight 0.5s ease-out backwards;
+    }
+
+    .arcade-menu-btn:nth-child(1) { animation-delay: 0.1s; }
+    .arcade-menu-btn:nth-child(2) { animation-delay: 0.2s; }
+    .arcade-menu-btn:nth-child(3) { animation-delay: 0.3s; }
+    .arcade-menu-btn:nth-child(4) { animation-delay: 0.4s; }
+
+    .arcade-menu-btn:hover {
+      transform: scale(1.05) translateY(-2px);
+      border-color: var(--accent);
+      background: rgba(72, 202, 228, 0.35);
+      box-shadow: 0 0 24px rgba(72, 202, 228, 0.4);
+      color: #023e8a;
+    }
+
+    .menu-version {
+      margin-top: 1.3rem;
+      color: #124b84;
+      font-size: 0.9rem;
+      animation: fadeIn 0.8s ease-out 0.5s both;
+    }
+
+    .menu-status {
+      margin-top: 0.8rem;
+      color: #124b84;
+      min-height: 24px;
+      font-size: 0.9rem;
+      animation: fadeIn 0.8s ease-out 0.6s both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+      20%, 40%, 60%, 80% { transform: translateX(8px); }
+    }
+
+    /* Game section styles */
+    #gameSection {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #87ceeb 0%, #00b4d8 50%, #0077b6 100%);
+      z-index: 10;
+    }
+
+    .stage-wrapper {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(0, 119, 182, 0.5));
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: transparent;
+    }
+
+    #dangerOverlay {
+      position: absolute;
+      inset: 0;
+      border: 6px solid rgba(255, 72, 72, 0.65);
+      box-shadow: inset 0 0 120px rgba(255, 42, 42, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.09s linear;
+    }
+
+    #webcam {
+      position: absolute;
+      right: 16px;
+      bottom: 18px;
+      width: min(26vw, 260px);
+      aspect-ratio: 16 / 9;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      border-radius: 12px;
+      object-fit: cover;
+      transform: scaleX(-1);
+      background: #000;
+      z-index: 6;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      animation: slideInRight 0.5s ease-out;
+    }
+
+    .hud-panel,
+    .objective-panel,
+    .quick-overlay {
+      position: absolute;
+      backdrop-filter: blur(8px);
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 10px;
+      z-index: 7;
+    }
+
+    .hud-panel {
+      left: 14px;
+      top: 14px;
+      width: min(390px, calc(100% - 28px));
+      max-height: calc(100% - 120px);
+      overflow: auto;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    .hud-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.35);
+      z-index: 1;
+    }
+
+    .hud-body {
+      padding: 10px 12px 12px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: #1c4f84;
+      font-size: 0.88rem;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(2, 62, 138, 0.15);
+    }
+
+    .stat-row strong {
+      color: #023e8a;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .health-hearts {
+      color: #ff6e96;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px rgba(255, 110, 150, 0.35);
+    }
+
+    .progress {
+      height: 9px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .objective-panel {
+      top: 14px;
+      right: 14px;
+      width: min(320px, calc(100% - 28px));
+      padding: 10px 12px;
+      text-align: right;
+      color: #023e8a;
+      animation: slideInRight 0.5s ease-out;
+    }
+
+    .objective-line {
+      font-size: 0.86rem;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+
+    .quick-overlay {
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      padding: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: min(760px, calc(100% - 24px));
+      animation: slideInUp 0.5s ease-out 0.2s both;
+    }
+
+    .quick-overlay .btn {
+      min-width: 130px;
+      transition: all 0.2s ease;
+    }
+
+    .quick-overlay .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .stage-back-btn {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 8;
+      animation: slideIn 0.5s ease-out 0.1s both;
+    }
+
+    .modal-content {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.86), rgba(200, 242, 255, 0.86));
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      color: #023e8a;
+      animation: slideInUp 0.3s ease-out;
+    }
+
+    .form-select,
+    .form-control {
+      background: rgba(255, 255, 255, 0.55);
+      border-color: rgba(255, 255, 255, 0.7);
+      color: #023e8a;
+    }
+
+    .form-select:focus,
+    .form-control:focus {
+      border-color: #48cae4;
+      box-shadow: 0 0 0 0.2rem rgba(72, 202, 228, 0.28);
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 992px) {
+      #webcam {
+        width: min(40vw, 220px);
+      }
+      
+      .hud-panel {
+        width: min(95vw, 420px);
+      }
+
+      .objective-panel {
+        top: auto;
+        right: auto;
+        left: 14px;
+        bottom: 95px;
+        text-align: left;
+      }
+
+      .quick-overlay {
+        bottom: 10px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .arcade-menu-btn {
+        width: 90vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Transition Elements -->
+  <div id="transitionOverlay" class="transition-overlay"></div>
+  <div id="waveLoader" class="wave-loader">
+    <div class="wave-container">
+      <div class="wave"></div>
+      <div class="wave"></div>
+      <div class="wave"></div>
+    </div>
+    <div id="waveLoaderText" class="wave-loader-text">Đang tải...</div>
+  </div>
+  <div id="countdownDisplay" class="countdown-display"></div>
+
+  <!-- MAIN MENU -->
+  <section id="mainMenu" class="menu-screen">
+    <div class="menu-wrap">
+      <h1 class="menu-title"><span style="color:#8B0000;">💀</span> THỦY VỰC TỬ THẦN 🌊</h1>
+
+      <div class="menu-stack">
+        <button id="btnStartGame" class="arcade-menu-btn">
+          <i class="bi bi-play-fill"></i> BẮT ĐẦU GAME
+        </button>
+        <button id="btnTimeAttack" class="arcade-menu-btn">
+          <i class="bi bi-stopwatch-fill"></i> TẤN CÔNG THỜI GIAN
+        </button>
+        <button id="btnRate" class="arcade-menu-btn">
+          <i class="bi bi-star-fill"></i> ĐÁNH GIÁ
+        </button>
+        <button id="btnCustomize" class="arcade-menu-btn" data-bs-toggle="modal" data-bs-target="#customizeModal">
+          <i class="bi bi-gear-fill"></i> TÙY CHỈNH
+        </button>
+      </div>
+
+      <div class="menu-version">─── [Phiên bản 9.9.9] ───</div>
+      <div id="menuStatus" class="menu-status"></div>
+    </div>
+  </section>
+
+  <!-- LEVEL SELECT SCREEN - CẢI TIẾN -->
+  <section id="levelSelectOverlay" class="level-select-screen hidden">
+    <div class="ocean-bg"></div>
+    <div class="light-rays"></div>
+    <div class="particles-container" id="particlesContainer"></div>
+    
+    <div class="level-select-container">
+      <div class="level-header">
+        <div>
+          <h1>🌊 CHỌN VÙNG BIỂN</h1>
+          <p>Mỗi vùng biển là một thử thách khác nhau</p>
+          <span id="levelStatus" class="level-status-badge">Hãy chọn màn chơi để bắt đầu</span>
+        </div>
+        <button id="btnBackMainFromLevels" class="back-btn">
+          <i class="bi bi-arrow-left"></i> Quay lại
+        </button>
+      </div>
+
+      <div id="levelCards" class="level-cards-grid"></div>
+      
+      <div class="level-footer">
+        <span>⚡ Mode 2: Pháp sư (Vẽ đường + Nguyên tố) | Mode 3: Chiến binh (Triệu hồi + Biến hình)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME SECTION -->
+  <section id="gameSection" class="hidden">
+    <div class="stage-wrapper">
+      <canvas id="gameCanvas"></canvas>
+      <div id="dangerOverlay"></div>
+      <video id="webcam" playsinline muted autoplay></video>
+
+      <div id="controlPanel" class="hud-panel">
+        <div class="hud-head">
+          <strong>THÔNG TIN TRẬN ĐẤU</strong>
+          <div class="d-flex gap-1">
+            <button id="musicToggleBtn" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" data-bs-title="Bật/Tắt âm thanh">🎵</button>
+            <button id="webcamToggleBtn" class="btn btn-outline-light btn-sm" data-bs-toggle="tooltip" data-bs-title="Ẩn/Hiện webcam">📷</button>
+            <button id="togglePanelBtn" class="btn btn-outline-light btn-sm" data-bs-toggle="tooltip" data-bs-title="Thu gọn bảng">–</button>
+          </div>
+        </div>
+
+        <div id="controlPanelBody" class="hud-body">
+          <p id="modeHelp" class="small text-secondary mb-2"></p>
+          <div class="stat-row"><span>🗺️ Màn</span><strong id="currentLevelValue">--</strong></div>
+          <div class="stat-row"><span>🎯 Tiến độ mục tiêu</span><strong id="goalStatValue">0/0</strong></div>
+          <div class="stat-row"><span>💯 Điểm</span><strong id="scoreValue">0</strong></div>
+          <div class="stat-row"><span>📏 Kích thước cá</span><strong id="sizeValue">26.0</strong></div>
+          <div class="progress mb-2"><div id="sizeProgress" class="progress-bar bg-success" style="width:20%"></div></div>
+          <div class="stat-row"><span>❤️ Mạng</span><strong id="healthValue" class="health-hearts">❤❤❤</strong></div>
+          <div class="stat-row"><span>🖐️ Chế độ</span><strong id="modeValue">Mode 1</strong></div>
+          <div class="stat-row"><span>✋ Trạng thái</span><strong id="gestureValue">Không thấy tay</strong></div>
+          <div class="stat-row"><span>⏳ Dash</span><strong id="dashValue">--</strong></div>
+          <div class="stat-row"><span>⏳ Hút/Skill</span><strong id="suctionValue">--</strong></div>
+          <div class="stat-row"><span>🤟 Rock Sign</span><strong id="skillValue">--</strong></div>
+          <div class="stat-row"><span>⚡ FPS</span><strong id="fpsValue">0</strong></div>
+
+          <div class="mt-2">
+            <label for="modeSelect" class="form-label mb-1">Chế độ điều khiển</label>
+            <select id="modeSelect" class="form-select form-select-sm">
+              <option value="mode1">Tay nắm/xòe + Rock Sign (Mode 1)</option>
+              <option value="mode2">Pháp sư: Vẽ đường + Nguyên tố (Mode 2)</option>
+              <option value="mode3">Chiến binh: Triệu hồi + Biến hình (Mode 3)</option>
+            </select>
+          </div>
+
+          <div class="d-grid gap-2 mt-2">
+            <button id="startBtn" class="btn btn-success btn-sm">🎮 Bắt đầu</button>
+            <div class="d-flex gap-2">
+              <button id="applyModeBtn" class="btn btn-outline-info btn-sm flex-fill">🔁 Đổi chế độ</button>
+              <button id="resetBtn" class="btn btn-outline-light btn-sm flex-fill">♻️ Đặt lại</button>
+            </div>
+          </div>
+          <div id="statusText" class="alert alert-info py-2 mb-0 mt-2">Sẵn sàng chiến đấu.</div>
+        </div>
+      </div>
+
+      <div class="objective-panel">
+        <div id="objectiveValue" class="objective-line">🎯 Mục tiêu: 0/0 con</div>
+        <div id="timerValue" class="objective-line">⏱️ Thời gian: --</div>
+        <div class="progress mb-1"><div id="timeProgress" class="progress-bar bg-warning" style="width:0%"></div></div>
+        <div id="obstacleValue" class="objective-line text-warning mb-0">⚠ Chướng ngại vật: --</div>
+      </div>
+
+      <button id="backToMenuBtn" class="btn btn-outline-light btn-sm stage-back-btn">📋 Chọn màn khác</button>
+
+      <div class="quick-overlay">
+        <button id="quickSelectLevelBtn" class="btn btn-outline-light btn-sm">📋 Chọn màn</button>
+        <button id="quickModeBtn" class="btn btn-outline-info btn-sm">🔁 Đổi chế độ</button>
+        <button id="quickMusicBtn" class="btn btn-outline-warning btn-sm">🎵 Âm thanh</button>
+        <button id="quickHelpBtn" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#helpModal">❓ Hướng dẫn</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODALS -->
+  <div class="modal fade" id="helpModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">📘 Hướng dẫn</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <p><strong>Mode 1:</strong> Tay nắm/xòe + dash + 🤟 Rock Sign (3 ngón) - Tăng size & miễn nhiễm.</p>
+          <p><strong>Mode 2 (Pháp sư):</strong> Vẽ đường đi bằng ngón trỏ. Vẽ vòng tròn tạo xoáy nước. Chọn nguyên tố: 🔥 Lửa (ngón cái+trỏ), ❄️ Băng (cái+út), ⚡ Sét (trỏ+giữa).</p>
+          <p><strong>Mode 3 (Chiến binh):</strong> Chỉ tay để di chuyển. Xòe 5 ngón để triệu hồi cá vệ tinh. Biến hình: 🦈 Cá mập (2 ngón), 🦈 Cá đuối (🖖), 🐡 Cá nóc (nắm tay).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="customizeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">⚙️ Tùy chỉnh</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="soundToggleSwitch" checked />
+            <label class="form-check-label" for="soundToggleSwitch">Bật âm thanh</label>
+          </div>
+          <div>
+            <label for="defaultModeSelect" class="form-label">Chế độ điều khiển mặc định</label>
+            <select id="defaultModeSelect" class="form-select">
+              <option value="mode1">Tay nắm/xòe + Rock Sign (Mode 1)</option>
+              <option value="mode2">Pháp sư: Vẽ đường + Nguyên tố (Mode 2)</option>
+              <option value="mode3">Chiến binh: Triệu hồi + Biến hình (Mode 3)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="saveCustomizeBtn" type="button" class="btn btn-primary">Lưu tùy chỉnh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="resultModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 id="resultTitle" class="modal-title">Kết quả trận đấu</h5>
+        </div>
+        <div class="modal-body">
+          <p id="gameOverText" class="mb-0"></p>
+        </div>
+        <div class="modal-footer">
+          <button id="chooseLevelBtn" type="button" class="btn btn-outline-info">📋 Chọn màn khác</button>
+          <button id="restartBtn" type="button" class="btn btn-success">🔁 Chơi lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script type="module">
+    import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    // ========== KHỞI TẠO BIẾN ==========
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const webcam = document.getElementById("webcam");
+    const dangerOverlay = document.getElementById("dangerOverlay");
+
+    const mainMenu = document.getElementById("mainMenu");
+    const btnStartGame = document.getElementById("btnStartGame");
+    const btnTimeAttack = document.getElementById("btnTimeAttack");
+    const btnRate = document.getElementById("btnRate");
+    const btnBackMainFromLevels = document.getElementById("btnBackMainFromLevels");
+
+    const levelSelectOverlay = document.getElementById("levelSelectOverlay");
+    const gameSection = document.getElementById("gameSection");
+    const levelCards = document.getElementById("levelCards");
+    const levelStatus = document.getElementById("levelStatus");
+
+    const scoreValue = document.getElementById("scoreValue");
+    const sizeValue = document.getElementById("sizeValue");
+    const sizeProgress = document.getElementById("sizeProgress");
+    const modeValue = document.getElementById("modeValue");
+    const fpsValue = document.getElementById("fpsValue");
+    const gestureValue = document.getElementById("gestureValue");
+    const dashValue = document.getElementById("dashValue");
+    const suctionValue = document.getElementById("suctionValue");
+    const skillValue = document.getElementById("skillValue");
+    const healthValue = document.getElementById("healthValue");
+    const currentLevelValue = document.getElementById("currentLevelValue");
+    const goalStatValue = document.getElementById("goalStatValue");
+    const objectiveValue = document.getElementById("objectiveValue");
+    const timerValue = document.getElementById("timerValue");
+    const timeProgress = document.getElementById("timeProgress");
+    const obstacleValue = document.getElementById("obstacleValue");
+    const modeHelp = document.getElementById("modeHelp");
+    const statusText = document.getElementById("statusText");
+    const modeSelect = document.getElementById("modeSelect");
+
+    const musicToggleBtn = document.getElementById("musicToggleBtn");
+    const quickMusicBtn = document.getElementById("quickMusicBtn");
+    const webcamToggleBtn = document.getElementById("webcamToggleBtn");
+    const startBtn = document.getElementById("startBtn");
+    const applyModeBtn = document.getElementById("applyModeBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const backToMenuBtn = document.getElementById("backToMenuBtn");
+    const quickSelectLevelBtn = document.getElementById("quickSelectLevelBtn");
+    const quickModeBtn = document.getElementById("quickModeBtn");
+
+    const controlPanelBody = document.getElementById("controlPanelBody");
+    const togglePanelBtn = document.getElementById("togglePanelBtn");
+
+    const resultModalEl = document.getElementById("resultModal");
+    const resultTitle = document.getElementById("resultTitle");
+    const gameOverText = document.getElementById("gameOverText");
+    const chooseLevelBtn = document.getElementById("chooseLevelBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const resultModal = new bootstrap.Modal(resultModalEl);
+
+    const customizeModalEl = document.getElementById("customizeModal");
+    const customizeModal = new bootstrap.Modal(customizeModalEl);
+    const soundToggleSwitch = document.getElementById("soundToggleSwitch");
+    const defaultModeSelect = document.getElementById("defaultModeSelect");
+    const saveCustomizeBtn = document.getElementById("saveCustomizeBtn");
+
+    const transitionOverlay = document.getElementById("transitionOverlay");
+    const waveLoader = document.getElementById("waveLoader");
+    const waveLoaderText = document.getElementById("waveLoaderText");
+    const countdownDisplay = document.getElementById("countdownDisplay");
+
+    let defaultMode = "mode1";
+    let currentLevel = null;
+
+    // ========== CONFIG ==========
+    const MODE_CONFIG = {
+      mode1: { label: "Tay (Mode 1)", help: "Mode 1: Theo cổ tay, nắm tay để dash, xòe tay để bơi chậm, 🤟 Rock Sign để tăng size & miễn nhiễm." },
+      mode2: { label: "Pháp sư (Mode 2)", help: "Mode 2: Vẽ đường đi bằng ngón trỏ. Vẽ vòng tròn tạo xoáy nước. 🔥(cái+trỏ) ❄️(cái+út) ⚡(trỏ+giữa)." },
+      mode3: { label: "Chiến binh (Mode 3)", help: "Mode 3: Chỉ tay để di chuyển. Xòe 5 ngón triệu hồi cá vệ tinh. Biến hình: 🦈(2 ngón) 🦈(🖖) 🐡(nắm tay)." },
+    };
+
+    const levelConfigs = {
+      level1: {
+        id: "level1", icon: "🌊", title: "Màn 1: Nước nông",
+        difficulty: "Dễ", difficultyClass: "diff-easy",
+        description: "Nhiều cá nhỏ, dễ làm quen với điều khiển.",
+        smallFishRatio: 0.82, bigFishRatio: 0.18, fishSpeedMultiplier: 0.7,
+        hasObstacles: true, timeLimitSec: null, targetFish: null, ambientDarkness: 0,
+        obstacleConfig: { spawnInterval: 8.5, maxCount: 4, weights: { TURTLE: 3, SEAWEED: 1.3, STARFISH: 2.6, SHARK: 0.35, CORAL: 0.8, OCTOPUS: 0.25 } },
+      },
+      level2: {
+        id: "level2", icon: "🪸", title: "Màn 2: Rạn san hô",
+        difficulty: "Trung bình", difficultyClass: "diff-medium",
+        description: "Cân bằng cá lớn/nhỏ, nhiều chướng ngại vật hơn.",
+        smallFishRatio: 0.6, bigFishRatio: 0.4, fishSpeedMultiplier: 1,
+        hasObstacles: true, timeLimitSec: 90, targetFish: 15, ambientDarkness: 0.05,
+        obstacleConfig: { spawnInterval: 5.5, maxCount: 4, weights: { TURTLE: 2, SEAWEED: 2, STARFISH: 1.6, SHARK: 1.2, CORAL: 2.2, OCTOPUS: 0.8 } },
+      },
+      level3: {
+        id: "level3", icon: "🌑", title: "Màn 3: Nước sâu",
+        difficulty: "Khó", difficultyClass: "diff-hard",
+        description: "Nhiều cá lớn và cá mập, tốc độ cao.",
+        smallFishRatio: 0.42, bigFishRatio: 0.58, fishSpeedMultiplier: 1.28,
+        hasObstacles: true, timeLimitSec: 60, targetFish: 20, ambientDarkness: 0.18,
+        obstacleConfig: { spawnInterval: 4.1, maxCount: 5, weights: { TURTLE: 1, SEAWEED: 1.4, STARFISH: 0.8, SHARK: 2.9, CORAL: 2.3, OCTOPUS: 1.7 } },
+      },
+      level4: {
+        id: "level4", icon: "🌪️", title: "Màn 4: Bão biển",
+        difficulty: "Khó", difficultyClass: "diff-hard",
+        description: "Mật độ cá và vật cản dày đặc, thời gian gắt.",
+        smallFishRatio: 0.5, bigFishRatio: 0.5, fishSpeedMultiplier: 1.38,
+        hasObstacles: true, timeLimitSec: 85, targetFish: 24, ambientDarkness: 0.1,
+        obstacleConfig: { spawnInterval: 3.6, maxCount: 5, weights: { TURTLE: 1.3, SEAWEED: 1.9, STARFISH: 0.9, SHARK: 2.4, CORAL: 2.4, OCTOPUS: 2.1 } },
+      },
+      level5: {
+        id: "level5", icon: "🌌", title: "Màn 5: Đêm tối",
+        difficulty: "Ác mộng", difficultyClass: "diff-nightmare",
+        description: "Tầm nhìn giảm, cá mập áp sát liên tục.",
+        smallFishRatio: 0.35, bigFishRatio: 0.65, fishSpeedMultiplier: 1.46,
+        hasObstacles: true, timeLimitSec: 65, targetFish: 30, ambientDarkness: 0.3,
+        obstacleConfig: { spawnInterval: 3.1, maxCount: 5, weights: { TURTLE: 0.8, SEAWEED: 1.4, STARFISH: 0.6, SHARK: 3.2, CORAL: 2.6, OCTOPUS: 2.3 } },
+      },
+    };
+
+    const obstacleTypes = {
+      TURTLE: { name: "Rùa biển", color: "#2e8b57", shellColor: "#7b5a3a", speed: 76, radius: 25, damage: "push", pushDistance: 50, scorePenalty: 2 },
+      SHARK: { name: "Cá mập", color: "#4682b4", speed: 145, chaseSpeed: 248, chaseRadius: 150, radius: 30, damage: "health", healthLost: 1, sizeReduce: 0.3 },
+      CORAL: { name: "San hô độc", color: "#ff6347", speed: 0, radius: 24, damage: "stun", stunTime: 1500 },
+      SEAWEED: { name: "Tảo biển", color: "#228b22", speed: 0, radius: 28, damage: "slow", slowPercent: 0.5, slowTime: 2000 },
+      OCTOPUS: { name: "Bạch tuộc", color: "#8b5cf6", speed: 300, radius: 22, damage: "pull", pullDistance: 100, lifeMs: 3200 },
+      STARFISH: { name: "Sao biển", color: "#ffd166", speed: 0, radius: 18, damage: "buff", growPercent: 0.1 },
+    };
+
+    const MUSIC_MELODY = [72, 74, 76, 79, 76, 74, 72, 67, 69, 71, 72, 74, 72, 71, 69, 67, 72, 74, 76, 79, 81, 79, 76, 74, 72, 71, 69, 67, 69, 71, 72, null];
+    const MUSIC_BASS = [48, null, 48, null, 50, null, 50, null, 45, null, 45, null, 43, null, 43, null];
+
+    // ========== STATE ==========
+    const state = {
+      width: 0, height: 0, running: false, started: false, gameOver: false,
+      mode: "mode1", score: 0, eatenFish: 0, fishes: [], obstacles: [], bubbles: [], particles: [], floatingTexts: [],
+      spawnTimer: 0, obstacleSpawnTimer: 0, levelStartedAt: 0, levelTimeLeftMs: null, activeTimeLimitSec: null,
+      timeAttackMode: false, dangerPulse: 0, impactShakeUntil: 0, impactShakeIntensity: 0, lastObstacleId: 0,
+      fps: 0, fpsFrameCount: 0, fpsTimer: 0, lastFrameTime: 0, lastVisionAt: 0, lastVideoTime: -1,
+      webcamFallback: false, stream: null, handLandmarker: null, timeScale: 1, highScores: {},
+      pointer: { x: 0, y: 0, active: false },
+      hand: { 
+        found: false, wristX: 0, wristY: 0, indexX: 0, indexY: 0, 
+        fist: false, openPalm: false, pinch: false, rockSign: false,
+        vulcan: false, twoFingers: false,
+        gesture: "Không thấy tay" 
+      },
+      // Mode 2 - Pháp sư
+      pathPoints: [],
+      whirlpool: null,
+      currentElement: null,
+      elementCooldown: 0,
+      // Mode 3 - Chiến binh
+      minions: [],
+      currentForm: "normal",
+      formCooldown: 0,
+      player: { 
+        x: 0, y: 0, targetX: 0, targetY: 0, vx: 0, vy: 0, size: 26, originalSize: 26,
+        speedLimitFactor: 1, dashUntil: 0, dashCooldownUntil: 0, 
+        suctionUntil: 0, suctionCooldownUntil: 0, 
+        skillUntil: 0, skillCooldownUntil: 0,
+        stunUntil: 0, slowUntil: 0, health: 3, maxHealth: 3, 
+        obstacleHitUntil: 0, nextBlinkAt: 0, blinkUntil: 0,
+        invincible: false
+      },
+      music: { enabled: true, context: null, masterGain: null, step: 0, intervalId: 0 },
+      sfxEnabled: true,
+    };
+
+    // ========== HELPER FUNCTIONS ==========
+    function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+    function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
+    function mapRange(value, inMin, inMax, outMin, outMax) { if (inMax - inMin === 0) return outMin; const t = clamp((value - inMin) / (inMax - inMin), 0, 1); return lerp(outMin, outMax, t); }
+    function distance2D(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+    function pickWeightedKey(weights) { const entries = Object.entries(weights || {}).filter(([, w]) => w > 0); if (entries.length === 0) return null; const total = entries.reduce((s, [, w]) => s + w, 0); let r = Math.random() * total; for (const [k, w] of entries) { r -= w; if (r <= 0) return k; } return entries[entries.length - 1][0]; }
+    function normalizeToCanvas(lm) { return { x: (1 - lm.x) * state.width, y: lm.y * state.height }; }
+    function formatCountdown(ms) { const ts = Math.max(0, Math.ceil(ms / 1000)); const m = Math.floor(ts / 60); const s = ts % 60; return `${m}:${String(s).padStart(2, "0")}`; }
+    function getCurrentLevelConfig() { return currentLevel ? levelConfigs[currentLevel] : null; }
+
+    function setStatus(message, isError = false) {
+      statusText.className = `alert ${isError ? "alert-danger" : "alert-info"} py-2 mb-0 mt-2`;
+      statusText.textContent = message;
+      const menuStatusEl = document.getElementById("menuStatus");
+      if (menuStatusEl) { menuStatusEl.textContent = message; menuStatusEl.style.color = isError ? "#8b0000" : "#023e8a"; }
+      if (levelStatus) { levelStatus.textContent = message; levelStatus.style.background = isError ? "rgba(220, 53, 69, 0.2)" : "rgba(72, 202, 228, 0.15)"; }
+    }
+
+    // ========== TRANSITION ==========
+    const transition = {
+      async fadeOut(d = 400) { transitionOverlay.classList.add('active'); await new Promise(r => setTimeout(r, d)); },
+      async fadeIn(d = 400) { transitionOverlay.classList.remove('active'); await new Promise(r => setTimeout(r, d)); },
+      async showLoader(text = 'Đang tải...') { waveLoaderText.textContent = text; waveLoader.classList.add('active'); },
+      async hideLoader() { waveLoader.classList.remove('active'); await new Promise(r => setTimeout(r, 200)); },
+      async startCountdown() { const nums = ['3', '2', '1', 'BẮT ĐẦU!']; for (const n of nums) { countdownDisplay.textContent = n; countdownDisplay.style.animation = 'none'; countdownDisplay.offsetHeight; countdownDisplay.style.animation = 'countdownPop 0.8s ease-out'; playSfx('countdown'); await new Promise(r => setTimeout(r, 800)); } countdownDisplay.textContent = ''; },
+      async transitionToGame() { await this.fadeOut(350); hideLevelSelect(); await this.startCountdown(); await this.fadeIn(350); }
+    };
+
+    // ========== UI FUNCTIONS ==========
+    function showMainMenu() { mainMenu.classList.remove("hidden"); levelSelectOverlay.classList.add("hidden"); gameSection.classList.add("hidden"); }
+    function showLevelSelect() { mainMenu.classList.add("hidden"); levelSelectOverlay.classList.remove("hidden"); gameSection.classList.add("hidden"); }
+    function hideLevelSelect() { mainMenu.classList.add("hidden"); levelSelectOverlay.classList.add("hidden"); gameSection.classList.remove("hidden"); }
+
+    function buildLevelCards() {
+      levelCards.innerHTML = "";
+      const levels = Object.values(levelConfigs);
+      const bgClasses = ['bg-level1', 'bg-level2', 'bg-level3', 'bg-level4', 'bg-level5'];
+      
+      levels.forEach((level, index) => {
+        const card = document.createElement("div");
+        card.className = "level-card-new";
+        card.style.animation = `slideInUp 0.5s ease-out ${index * 0.1}s both`;
+        card.setAttribute("data-level", level.id);
+        
+        const timeText = level.timeLimitSec ? `${level.timeLimitSec} giây` : "Không giới hạn";
+        const targetText = level.targetFish ? `${level.targetFish} con` : "Vô hạn";
+        
+        card.innerHTML = `
+          <div class="card-bg-image ${bgClasses[index]}"></div>
+          <div class="card-overlay"></div>
+          <span class="difficulty-badge ${level.difficultyClass}">${level.difficulty} ${level.difficulty === "Dễ" ? "⭐" : level.difficulty === "Trung bình" ? "⭐⭐" : level.difficulty === "Khó" ? "⭐⭐⭐" : "⭐⭐⭐⭐"}</span>
+          <div class="card-content">
+            <div class="level-icon">${level.icon}</div>
+            <h3 class="level-title">${level.title}</h3>
+            <p class="level-desc">${level.description}</p>
+            <div class="stats-row">
+              <span class="stat-item"><i class="bi bi-fish"></i> ${targetText}</span>
+              <span class="stat-item"><i class="bi bi-clock"></i> ${timeText}</span>
+            </div>
+            <button class="play-btn" data-level="${level.id}">
+              <i class="bi bi-play-fill"></i> CHƠI NGAY
+            </button>
+          </div>
+        `;
+        levelCards.appendChild(card);
+      });
+    }
+
+    function createParticles() {
+      const container = document.getElementById("particlesContainer");
+      if (!container) return;
+      container.innerHTML = "";
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = rand(0, 100) + "%";
+        p.style.animationDelay = rand(0, 15) + "s";
+        p.style.animationDuration = rand(10, 20) + "s";
+        p.style.width = rand(2, 6) + "px";
+        p.style.height = p.style.width;
+        container.appendChild(p);
+      }
+    }
+
+    // ========== GAME FUNCTIONS ==========
+    function updatePointer(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      state.pointer.x = clamp(clientX - rect.left, 0, rect.width || state.width);
+      state.pointer.y = clamp(clientY - rect.top, 0, rect.height || state.height);
+      state.pointer.active = true;
+    }
+
+    function scheduleNextBlink(entity, now) {
+      entity.nextBlinkAt = now + rand(2000, 3000);
+    }
+
+    function isFishBlinking(entity, now) {
+      if (!entity.nextBlinkAt) { scheduleNextBlink(entity, now); entity.blinkUntil = 0; }
+      if (entity.blinkUntil && now < entity.blinkUntil) return true;
+      if (now >= entity.nextBlinkAt) { entity.blinkUntil = now + rand(130, 180); scheduleNextBlink(entity, entity.blinkUntil); return true; }
+      return false;
+    }
+
+    function triggerImpactShake(now, duration = 280, intensity = 8) {
+      state.impactShakeUntil = Math.max(state.impactShakeUntil, now + duration);
+      state.impactShakeIntensity = Math.max(state.impactShakeIntensity, intensity);
+    }
+
+    function clearMatchState() {
+      state.running = false; state.gameOver = false; state.eatenFish = 0; state.levelTimeLeftMs = null; state.activeTimeLimitSec = null;
+      state.fishes = []; state.obstacles = []; state.particles = []; state.floatingTexts = []; state.obstacleSpawnTimer = 0;
+      state.dangerPulse = 0; state.impactShakeUntil = 0; state.impactShakeIntensity = 0;
+      state.player.health = state.player.maxHealth; state.player.stunUntil = 0; state.player.slowUntil = 0;
+      state.player.skillUntil = 0; state.player.skillCooldownUntil = 0; state.player.invincible = false;
+      state.pathPoints = []; state.whirlpool = null; state.currentElement = null; state.elementCooldown = 0;
+      state.minions = []; state.currentForm = "normal"; state.formCooldown = 0;
+      state.pointer.active = false; state.timeScale = 1;
+      dangerOverlay.style.opacity = "0"; resultModal.hide();
+    }
+
+    function goToLevelSelect(showMessage = true) {
+      clearMatchState(); currentLevel = null; state.timeAttackMode = false; showLevelSelect();
+      if (showMessage) setStatus("Hãy chọn màn chơi để bắt đầu.");
+    }
+
+    async function goToMainMenu(showMessage = false) {
+      await transition.fadeOut(300); clearMatchState(); currentLevel = null; state.timeAttackMode = false;
+      showMainMenu(); await transition.fadeIn(300);
+      if (showMessage) setStatus("Đã quay lại menu chính.");
+    }
+
+    function updateMusicButtons() {
+      const text = state.music.enabled ? "🎵 Bật âm thanh" : "🔇 Tắt âm thanh";
+      musicToggleBtn.textContent = text; quickMusicBtn.textContent = text; soundToggleSwitch.checked = state.music.enabled;
+    }
+
+    function toggleControlPanel() {
+      if (controlPanelBody.classList.contains("hidden")) { controlPanelBody.classList.remove("hidden"); togglePanelBtn.textContent = "–"; }
+      else { controlPanelBody.classList.add("hidden"); togglePanelBtn.textContent = "+"; }
+    }
+
+    function toggleWebcamVisibility() {
+      webcam.classList.toggle("hidden"); webcamToggleBtn.textContent = webcam.classList.contains("hidden") ? "📷 Hiện" : "📷";
+    }
+
+    function midiToFrequency(midi) { return 440 * (2 ** ((midi - 69) / 12)); }
+
+    async function ensureAudioContext() {
+      if (!state.music.context) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) throw new Error("Trình duyệt không hỗ trợ Web Audio.");
+        const context = new AudioContextClass(); const masterGain = context.createGain();
+        masterGain.gain.value = 0.12; masterGain.connect(context.destination);
+        state.music.context = context; state.music.masterGain = masterGain;
+      }
+      if (state.music.context.state === "suspended") await state.music.context.resume();
+    }
+
+    function playMusicNote(midi, duration, type, volume, when) {
+      const context = state.music.context; const masterGain = state.music.masterGain;
+      if (!context || !masterGain) return;
+      const osc = context.createOscillator(); const gainNode = context.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(midiToFrequency(midi), when);
+      gainNode.gain.setValueAtTime(0.0001, when); gainNode.gain.exponentialRampToValueAtTime(volume, when + 0.02);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+      osc.connect(gainNode); gainNode.connect(masterGain); osc.start(when); osc.stop(when + duration + 0.03);
+    }
+
+    function playSfx(type) {
+      if (!state.sfxEnabled || !state.music.context || !state.music.masterGain) return;
+      const when = state.music.context.currentTime + 0.005;
+      if (type === "eat") playMusicNote(84, 0.08, "triangle", 0.07, when);
+      if (type === "hit") playMusicNote(42, 0.14, "square", 0.08, when);
+      if (type === "countdown") playMusicNote(72, 0.1, "sine", 0.05, when);
+      if (type === "skill") playMusicNote(96, 0.2, "sawtooth", 0.1, when);
+      if (type === "fire") playMusicNote(72, 0.15, "sawtooth", 0.08, when);
+      if (type === "ice") playMusicNote(84, 0.15, "sine", 0.06, when);
+      if (type === "lightning") playMusicNote(60, 0.1, "square", 0.1, when);
+    }
+
+    function playMusicStep() {
+      if (!state.music.enabled || !state.music.context) return;
+      const step = state.music.step; const when = state.music.context.currentTime + 0.01;
+      const melody = MUSIC_MELODY[step % MUSIC_MELODY.length]; const bass = MUSIC_BASS[step % MUSIC_BASS.length];
+      if (melody !== null) playMusicNote(melody, 0.16, "triangle", 0.06, when);
+      if (bass !== null && step % 2 === 0) playMusicNote(bass, 0.24, "sine", 0.05, when);
+      if (step % 4 === 2) playMusicNote(84, 0.05, "square", 0.016, when);
+      state.music.step += 1;
+    }
+
+    async function startMusicLoop() {
+      await ensureAudioContext(); if (state.music.intervalId) return;
+      state.music.step = 0; playMusicStep(); state.music.intervalId = window.setInterval(playMusicStep, 170);
+    }
+
+    function stopMusicLoop() { if (!state.music.intervalId) return; window.clearInterval(state.music.intervalId); state.music.intervalId = 0; }
+
+    async function startMusicIfEnabled() {
+      if (!state.music.enabled) return;
+      try { await startMusicLoop(); } catch (error) { state.music.enabled = false; updateMusicButtons(); setStatus(`Không thể bật âm thanh: ${error.message}`, true); }
+    }
+
+    async function toggleMusic() {
+      state.music.enabled = !state.music.enabled; state.sfxEnabled = state.music.enabled; updateMusicButtons();
+      if (state.music.enabled) { await startMusicIfEnabled(); if (state.music.enabled) setStatus("Đã bật âm thanh."); }
+      else { stopMusicLoop(); setStatus("Đã tắt âm thanh."); }
+    }
+
+    function setMode(mode, showStatus = true) {
+      if (!MODE_CONFIG[mode]) return; state.mode = mode;
+      modeValue.textContent = MODE_CONFIG[mode].label; modeHelp.textContent = MODE_CONFIG[mode].help;
+      modeSelect.value = mode; defaultModeSelect.value = mode;
+      const p = state.player; p.speedLimitFactor = 1; p.dashUntil = 0; p.dashCooldownUntil = 0;
+      p.suctionUntil = 0; p.suctionCooldownUntil = 0; p.stunUntil = 0; p.slowUntil = 0;
+      p.skillUntil = 0; p.skillCooldownUntil = 0; p.invincible = false;
+      state.pathPoints = []; state.whirlpool = null; state.currentElement = null; state.elementCooldown = 0;
+      state.minions = []; state.currentForm = "normal"; state.formCooldown = 0;
+      state.hand.gesture = "Đã đổi chế độ"; if (showStatus) setStatus(`Đã chuyển sang ${MODE_CONFIG[mode].label}.`);
+    }
+
+    function cycleMode() { const keys = Object.keys(MODE_CONFIG); const idx = keys.indexOf(state.mode); setMode(keys[(idx + 1) % keys.length]); }
+
+    function resizeCanvas() {
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(window.innerWidth * dpr); canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); state.width = window.innerWidth; state.height = window.innerHeight;
+      if (!state.started) { state.player.x = state.width * 0.5; state.player.y = state.height * 0.5; state.player.targetX = state.player.x; state.player.targetY = state.player.y; }
+    }
+
+    function resetBubble(bubble, spawnAtBottom = false) {
+      bubble.x = rand(0, state.width); bubble.y = spawnAtBottom ? rand(state.height * 0.7, state.height + 30) : rand(0, state.height);
+      bubble.baseRadius = rand(1.5, 5.5); bubble.radius = bubble.baseRadius; bubble.speed = rand(14, 40);
+      bubble.grow = rand(0.35, 1); bubble.alpha = rand(0.12, 0.35); bubble.drift = rand(0.6, 1.8); bubble.phase = rand(0, Math.PI * 2);
+    }
+
+    function createBubbles() {
+      state.bubbles = []; const count = Math.floor((state.width * state.height) / 22000);
+      for (let i = 0; i < count; i++) { const bubble = {}; resetBubble(bubble, i > count * 0.35); state.bubbles.push(bubble); }
+    }
+
+    function drawAnimatedBackground(now) {
+      const level = getCurrentLevelConfig(); const t = now * 0.00022; const shift = Math.sin(t) * state.height * 0.08;
+      const gradient = ctx.createLinearGradient(0, -shift, 0, state.height + shift);
+      gradient.addColorStop(0, "#293f66"); gradient.addColorStop(0.5, "#16263e"); gradient.addColorStop(1, "#090f1d");
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, state.width, state.height);
+      const glow = ctx.createRadialGradient(state.width * (0.5 + Math.sin(t * 0.9) * 0.2), state.height * (0.15 + Math.cos(t * 0.8) * 0.05), 20, state.width * 0.5, state.height * 0.25, state.width * 0.85);
+      glow.addColorStop(0, "rgba(255, 255, 255, 0.1)"); glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, state.width, state.height);
+      ctx.save(); ctx.globalAlpha = 0.08; ctx.strokeStyle = "rgba(240, 248, 255, 0.9)"; ctx.lineWidth = 2;
+      for (let row = 0; row < 6; row++) { const y = state.height * (0.11 + row * 0.11); const amp = 12 + row * 1.5; const wave = 0.004 + row * 0.0003; ctx.beginPath(); for (let x = -20; x <= state.width + 20; x += 26) { const yy = y + Math.sin(x * wave + t * 24 + row) * amp; if (x === -20) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); } ctx.stroke(); } ctx.restore();
+      if (level?.ambientDarkness) { const alpha = clamp(level.ambientDarkness, 0, 0.45); const darkness = ctx.createRadialGradient(state.width * 0.5, state.height * 0.45, state.width * 0.2, state.width * 0.5, state.height * 0.45, state.width * 0.8); darkness.addColorStop(0, `rgba(0,0,0,${alpha * 0.2})`); darkness.addColorStop(1, `rgba(0,0,0,${alpha})`); ctx.fillStyle = darkness; ctx.fillRect(0, 0, state.width, state.height); }
+    }
+
+    function updateBubbles(dt) {
+      for (const bubble of state.bubbles) { bubble.y -= bubble.speed * dt; bubble.x += Math.sin(performance.now() * 0.0016 + bubble.phase) * bubble.drift; bubble.radius += bubble.grow * dt; if (bubble.y < -20 || bubble.radius > bubble.baseRadius * 2.2) resetBubble(bubble, true); }
+    }
+
+    function drawBubbles() {
+      for (const bubble of state.bubbles) { const alpha = bubble.alpha * clamp(1 - bubble.y / (state.height + 1), 0.35, 1); ctx.beginPath(); ctx.arc(bubble.x, bubble.y, bubble.radius, 0, Math.PI * 2); ctx.fillStyle = `rgba(220, 236, 255, ${alpha * 0.34})`; ctx.fill(); ctx.strokeStyle = `rgba(240, 247, 255, ${alpha * 0.72})`; ctx.lineWidth = 1; ctx.stroke(); }
+    }
+
+    function createFishEntity({ x, y, vx, vy, size, fishType, schoolId = 0 }) {
+      return { x, y, vx, vy, size, fishType, schoolId, wobble: rand(0, Math.PI * 2), wobbleSpeed: rand(1.2, 2.5), wobbleAmp: rand(0.3, 1.1), nextBlinkAt: performance.now() + rand(2000, 3000), blinkUntil: 0 };
+    }
+
+    function spawnFish(options = {}) {
+      const level = getCurrentLevelConfig(); const p = state.player; const edible = Math.random() < (level ? level.smallFishRatio : 0.68);
+      let fishType = "medium"; let size = 20;
+      if (edible) { if (Math.random() < 0.68) { fishType = "small"; size = rand(9, Math.max(12, p.size * 0.82)); } else { fishType = "medium"; size = rand(14, Math.max(18, p.size * 0.96)); } }
+      else if (Math.random() < 0.7) { fishType = "large"; size = rand(Math.max(p.size * 1.1, p.size + 4), p.size * 1.95 + 16); }
+      else { fishType = "medium"; size = rand(Math.max(p.size * 0.95, p.size - 3), p.size * 1.15 + 9); }
+      size = clamp(size, 9, 102); const speedFactor = level ? level.fishSpeedMultiplier : 1;
+      const baseSpeed = clamp((190 - size * 1.1 + rand(-14, 22)) * speedFactor, 48, 290); const side = Math.floor(Math.random() * 4);
+      let x = 0, y = 0, vx = 0, vy = 0;
+      if (side === 0) { x = rand(0, state.width); y = -size - 8; vx = rand(-45, 45); vy = baseSpeed; }
+      else if (side === 1) { x = state.width + size + 8; y = rand(0, state.height); vx = -baseSpeed; vy = rand(-45, 45); }
+      else if (side === 2) { x = rand(0, state.width); y = state.height + size + 8; vx = rand(-45, 45); vy = -baseSpeed; }
+      else { x = -size - 8; y = rand(0, state.height); vx = baseSpeed; vy = rand(-45, 45); }
+      const schoolId = fishType === "small" ? randInt(1, 6) : 0; const fish = createFishEntity({ x, y, vx, vy, size, fishType, schoolId });
+      state.fishes.push(fish);
+      if (fishType === "small" && options.allowSchool !== false && Math.random() < 0.35) { const extras = randInt(1, 2); for (let i = 0; i < extras; i++) { const clone = createFishEntity({ x: fish.x + rand(-22, 22), y: fish.y + rand(-16, 16), vx: fish.vx + rand(-16, 16), vy: fish.vy + rand(-16, 16), size: clamp(fish.size * rand(0.82, 1.05), 9, 60), fishType: "small", schoolId }); state.fishes.push(clone); } }
+    }
+
+    function createObstacle(typeKey, now, centerX = null, centerY = null) {
+      const type = obstacleTypes[typeKey]; if (!type) return null; const p = state.player; const margin = 55;
+      const obstacle = { id: ++state.lastObstacleId, type: typeKey, x: centerX ?? 0, y: centerY ?? 0, vx: 0, vy: 0, radius: type.radius, phase: rand(0, Math.PI * 2), removeAt: 0, effectCooldownUntil: 0 };
+      if (typeKey === "TURTLE" || typeKey === "SHARK") { const fromLeft = Math.random() < 0.5; obstacle.x = fromLeft ? -60 : state.width + 60; obstacle.y = rand(margin, state.height - margin); obstacle.vx = fromLeft ? type.speed : -type.speed; obstacle.vy = rand(-18, 18); }
+      else if (typeKey === "OCTOPUS") { const side = Math.floor(Math.random() * 4); const speed = type.speed; if (side === 0) { obstacle.x = -45; obstacle.y = rand(margin, state.height - margin); obstacle.vx = speed; obstacle.vy = rand(-30, 30); } else if (side === 1) { obstacle.x = state.width + 45; obstacle.y = rand(margin, state.height - margin); obstacle.vx = -speed; obstacle.vy = rand(-30, 30); } else if (side === 2) { obstacle.x = rand(margin, state.width - margin); obstacle.y = -45; obstacle.vx = rand(-30, 30); obstacle.vy = speed; } else { obstacle.x = rand(margin, state.width - margin); obstacle.y = state.height + 45; obstacle.vx = rand(-30, 30); obstacle.vy = -speed; } obstacle.removeAt = now + type.lifeMs; }
+      else { let attempts = 0; do { obstacle.x = centerX ?? rand(margin, state.width - margin); obstacle.y = centerY ?? rand(margin, state.height - margin); attempts++; } while (attempts < 20 && Math.hypot(obstacle.x - p.x, obstacle.y - p.y) < 130); }
+      return obstacle;
+    }
+
+    function spawnObstacle(now) {
+      const level = getCurrentLevelConfig(); if (!level?.obstacleConfig) return; if (state.obstacles.length >= level.obstacleConfig.maxCount) return;
+      const typeKey = pickWeightedKey(level.obstacleConfig.weights); if (!typeKey) return; const mainObstacle = createObstacle(typeKey, now);
+      if (!mainObstacle) return; state.obstacles.push(mainObstacle);
+      if (typeKey === "CORAL") { const extra = Math.min(level.obstacleConfig.maxCount - state.obstacles.length, randInt(1, 2)); for (let i = 0; i < extra; i++) { const clustered = createObstacle("CORAL", now, mainObstacle.x + rand(-52, 52), mainObstacle.y + rand(-42, 42)); if (clustered) { clustered.radius = clamp(mainObstacle.radius * rand(0.72, 1), 14, 26); state.obstacles.push(clustered); } } }
+    }
+
+    function updateObstacles(dt, now) {
+      const level = getCurrentLevelConfig(); if (!level?.obstacleConfig) return; const interval = clamp(level.obstacleConfig.spawnInterval / level.fishSpeedMultiplier, 2.2, 10);
+      state.obstacleSpawnTimer += dt; if (state.obstacleSpawnTimer >= interval) { spawnObstacle(now); state.obstacleSpawnTimer = 0; }
+      const p = state.player; let dangerTarget = 0;
+      for (let i = state.obstacles.length - 1; i >= 0; i--) {
+        const obstacle = state.obstacles[i]; const type = obstacleTypes[obstacle.type]; if (!type) { state.obstacles.splice(i, 1); continue; }
+        obstacle.phase += dt * 2;
+        if (obstacle.type === "TURTLE") { obstacle.x += obstacle.vx * dt; obstacle.y += Math.sin(obstacle.phase) * 10 * dt; if (obstacle.x < -120 || obstacle.x > state.width + 120) { state.obstacles.splice(i, 1); continue; } }
+        else if (obstacle.type === "SHARK") { const dx = p.x - obstacle.x, dy = p.y - obstacle.y, dist = Math.hypot(dx, dy); let tVx = obstacle.vx, tVy = obstacle.vy; if (dist < type.chaseRadius && dist > 0.1) { const cs = mapRange(dist, type.chaseRadius, 0, type.speed, type.chaseSpeed); tVx = (dx / dist) * cs; tVy = (dy / dist) * cs; } else if (Math.random() < 0.03) { tVx += rand(-22, 22); tVy += rand(-22, 22); } obstacle.vx = lerp(obstacle.vx, tVx, 0.06); obstacle.vy = lerp(obstacle.vy, tVy, 0.06); obstacle.x += obstacle.vx * dt; obstacle.y += obstacle.vy * dt; if (obstacle.x < 35 || obstacle.x > state.width - 35) obstacle.vx *= -1; if (obstacle.y < 35 || obstacle.y > state.height - 35) obstacle.vy *= -1; obstacle.x = clamp(obstacle.x, 20, state.width - 20); obstacle.y = clamp(obstacle.y, 20, state.height - 20); if (dist < 220) dangerTarget = Math.max(dangerTarget, 1 - dist / 220); }
+        else if (obstacle.type === "SEAWEED") { obstacle.phase += dt * 3.2; }
+        else if (obstacle.type === "OCTOPUS") { obstacle.x += obstacle.vx * dt; obstacle.y += obstacle.vy * dt; obstacle.vx *= 0.995; obstacle.vy *= 0.995; if (now > obstacle.removeAt) { state.obstacles.splice(i, 1); continue; } }
+        else if (obstacle.type === "STARFISH") { obstacle.phase += dt * 4; }
+      }
+      state.dangerPulse = lerp(state.dangerPulse, dangerTarget, 0.1); const flash = 0.55 + 0.45 * Math.abs(Math.sin(now * 0.02));
+      dangerOverlay.style.opacity = `${clamp(state.dangerPulse * 0.95 * flash, 0, 0.88)}`;
+    }
+
+    function pushPlayerAway(fromX, fromY, distance) {
+      const p = state.player; const dx = p.x - fromX, dy = p.y - fromY, dist = Math.hypot(dx, dy) || 1;
+      p.x = clamp(p.x + (dx / dist) * distance, p.size, state.width - p.size); p.y = clamp(p.y + (dy / dist) * distance, p.size, state.height - p.size);
+      p.targetX = p.x; p.targetY = p.y; p.vx = 0; p.vy = 0;
+    }
+
+    function handleObstacleCollision(now) {
+      if (state.gameOver) return; const p = state.player;
+      const isInvincible = (state.mode === "mode1" && now < p.skillUntil) || (state.mode === "mode3" && state.currentForm === "puffer");
+      
+      for (let i = state.obstacles.length - 1; i >= 0; i--) {
+        const obstacle = state.obstacles[i]; const type = obstacleTypes[obstacle.type]; if (!type) continue;
+        const d = Math.hypot(obstacle.x - p.x, obstacle.y - p.y); const hitDist = obstacle.radius + p.size * 0.82; const infDist = hitDist + (obstacle.type === "SEAWEED" ? 24 : 0);
+        if (d > infDist) continue;
+        if (obstacle.type === "STARFISH") { state.player.size = clamp(state.player.size * (1 + type.growPercent), 16, 175); state.score += 18; spawnEatEffects(obstacle.x, obstacle.y, "+10%", "#ffeaa0"); state.obstacles.splice(i, 1); setStatus("Bạn nhặt được sao biển, kích thước tăng nhanh!"); continue; }
+        
+        if (isInvincible) {
+          if (obstacle.type === "TURTLE" || obstacle.type === "SHARK" || obstacle.type === "OCTOPUS") {
+            pushPlayerAway(obstacle.x, obstacle.y, 30);
+          }
+          continue;
+        }
+        
+        if (now < obstacle.effectCooldownUntil || now < p.obstacleHitUntil) continue;
+        if (obstacle.type === "TURTLE") { pushPlayerAway(obstacle.x, obstacle.y, type.pushDistance); state.score = Math.max(0, state.score - type.scorePenalty); playSfx("hit"); spawnEatEffects(p.x, p.y - p.size, "-2", "#ffc6c6"); setStatus("Rùa biển đẩy lùi bạn 50px và trừ 2 điểm."); p.obstacleHitUntil = now + 650; obstacle.effectCooldownUntil = now + 650; }
+        else if (obstacle.type === "SHARK") { p.health = clamp(p.health - type.healthLost, 0, p.maxHealth); p.size = clamp(p.size * (1 - type.sizeReduce), 14, 175); pushPlayerAway(obstacle.x, obstacle.y, 60); triggerImpactShake(now, 260, 7); playSfx("hit"); p.obstacleHitUntil = now + 1300; obstacle.effectCooldownUntil = now + 1300; setStatus("Cá mập tấn công! Mất 1 tim và giảm kích thước."); if (p.health <= 0) { triggerGameOver("💀 THUA CUỘC! Bạn hết mạng vì cá mập."); return; } }
+        else if (obstacle.type === "CORAL") { p.stunUntil = now + type.stunTime; p.obstacleHitUntil = now + 900; obstacle.effectCooldownUntil = now + 900; playSfx("hit"); setStatus("San hô độc khiến bạn choáng 1.5 giây."); }
+        else if (obstacle.type === "SEAWEED") { p.slowUntil = now + type.slowTime; obstacle.effectCooldownUntil = now + 750; setStatus("Tảo biển làm chậm 50% tốc độ trong 2 giây."); }
+        else if (obstacle.type === "OCTOPUS") { const dx = obstacle.x - p.x, dy = obstacle.y - p.y, dist = Math.hypot(dx, dy) || 1; p.x = clamp(p.x + (dx / dist) * type.pullDistance, p.size, state.width - p.size); p.y = clamp(p.y + (dy / dist) * type.pullDistance, p.size, state.height - p.size); p.obstacleHitUntil = now + 500; obstacle.effectCooldownUntil = now + 500; setStatus("Bạch tuộc hút bạn về phía nó!"); }
+      }
+    }
+
+    function drawObstacle(obstacle, now) {
+      const type = obstacleTypes[obstacle.type]; if (!type) return; ctx.save(); ctx.translate(obstacle.x, obstacle.y);
+      if (obstacle.type === "TURTLE") { ctx.fillStyle = type.color; ctx.beginPath(); ctx.ellipse(0, 0, obstacle.radius * 1.15, obstacle.radius * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = type.shellColor; ctx.beginPath(); ctx.ellipse(0, 0, obstacle.radius * 0.78, obstacle.radius * 0.58, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#387e57"; ctx.beginPath(); ctx.arc(obstacle.radius * 1.05, -obstacle.radius * 0.1, obstacle.radius * 0.25, 0, Math.PI * 2); ctx.fill(); }
+      else if (obstacle.type === "SHARK") { const h = Math.atan2(obstacle.vy, obstacle.vx || 0.001); ctx.rotate(h); ctx.fillStyle = type.color; ctx.beginPath(); ctx.moveTo(obstacle.radius * 1.4, 0); ctx.lineTo(-obstacle.radius * 1.15, -obstacle.radius * 0.72); ctx.lineTo(-obstacle.radius * 1.4, 0); ctx.lineTo(-obstacle.radius * 1.15, obstacle.radius * 0.72); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#12243a"; ctx.beginPath(); ctx.moveTo(-obstacle.radius * 0.15, -obstacle.radius * 0.9); ctx.lineTo(obstacle.radius * 0.35, -obstacle.radius * 1.48); ctx.lineTo(obstacle.radius * 0.66, -obstacle.radius * 0.82); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#fff"; for (let t = 0; t < 6; t++) { const px = obstacle.radius * 0.32 - t * obstacle.radius * 0.19; ctx.beginPath(); ctx.moveTo(px, obstacle.radius * 0.18); ctx.lineTo(px - obstacle.radius * 0.08, obstacle.radius * 0.4); ctx.lineTo(px + obstacle.radius * 0.08, obstacle.radius * 0.4); ctx.closePath(); ctx.fill(); } }
+      else if (obstacle.type === "CORAL") { const pulse = 0.85 + Math.sin(now * 0.006 + obstacle.phase) * 0.15, r = obstacle.radius * pulse; ctx.fillStyle = "rgba(255, 106, 87, 0.22)"; ctx.beginPath(); ctx.arc(0, 0, r + 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = type.color; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#ffcab4"; ctx.beginPath(); ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2); ctx.fill(); }
+      else if (obstacle.type === "SEAWEED") { ctx.strokeStyle = type.color; ctx.lineWidth = 4; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * 8, obstacle.radius); for (let y = obstacle.radius; y >= -obstacle.radius; y -= 10) { const sway = Math.sin(y * 0.2 + obstacle.phase + i) * 7; ctx.lineTo(i * 8 + sway, y); } ctx.stroke(); } ctx.beginPath(); ctx.arc(0, 0, obstacle.radius + 9, 0, Math.PI * 2); ctx.strokeStyle = "rgba(110, 224, 130, 0.2)"; ctx.lineWidth = 1.5; ctx.stroke(); }
+      else if (obstacle.type === "OCTOPUS") { ctx.fillStyle = type.color; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 6, 4); ctx.quadraticCurveTo(i * 8 + Math.sin(obstacle.phase + i) * 9, obstacle.radius, i * 4, obstacle.radius + 12); ctx.strokeStyle = "#9e7bff"; ctx.lineWidth = 3; ctx.stroke(); } ctx.beginPath(); ctx.arc(0, -4, obstacle.radius, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-6, -8, 3.4, 0, Math.PI * 2); ctx.arc(6, -8, 3.4, 0, Math.PI * 2); ctx.fill(); }
+      else if (obstacle.type === "STARFISH") { const glow = 0.6 + Math.sin(now * 0.008 + obstacle.phase) * 0.4; ctx.fillStyle = `rgba(255, 223, 121, ${0.2 + glow * 0.2})`; ctx.beginPath(); ctx.arc(0, 0, obstacle.radius + 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = type.color; ctx.beginPath(); for (let i = 0; i < 5; i++) { const outer = (Math.PI * 2 * i) / 5 - Math.PI / 2, inner = outer + Math.PI / 5; const ox = Math.cos(outer) * obstacle.radius, oy = Math.sin(outer) * obstacle.radius, ix = Math.cos(inner) * obstacle.radius * 0.45, iy = Math.sin(inner) * obstacle.radius * 0.45; if (i === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy); ctx.lineTo(ix, iy); } ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+    }
+
+    function drawObstacles(now) { for (const o of state.obstacles) drawObstacle(o, now); }
+
+    function resetGame() {
+      const level = getCurrentLevelConfig(); if (!level) { setStatus("Hãy chọn màn chơi trước khi bắt đầu.", true); return; }
+      state.score = 0; state.eatenFish = 0; state.gameOver = false; state.spawnTimer = 0; state.obstacleSpawnTimer = 0;
+      state.fishes = []; state.obstacles = []; state.particles = []; state.floatingTexts = []; state.dangerPulse = 0; state.impactShakeUntil = 0; state.impactShakeIntensity = 0;
+      state.levelStartedAt = performance.now(); state.activeTimeLimitSec = state.timeAttackMode ? (level.timeLimitSec || 90) : level.timeLimitSec;
+      state.levelTimeLeftMs = state.activeTimeLimitSec ? state.activeTimeLimitSec * 1000 : null; state.timeScale = 1; dangerOverlay.style.opacity = "0";
+      const p = state.player; p.x = state.width * 0.5; p.y = state.height * 0.5; p.targetX = p.x; p.targetY = p.y; p.vx = 0; p.vy = 0; p.size = 26; p.originalSize = 26;
+      p.speedLimitFactor = 1; p.dashUntil = 0; p.dashCooldownUntil = 0; p.suctionUntil = 0; p.suctionCooldownUntil = 0; p.stunUntil = 0; p.slowUntil = 0; p.obstacleHitUntil = 0;
+      p.skillUntil = 0; p.skillCooldownUntil = 0; p.invincible = false;
+      p.health = p.maxHealth; p.blinkUntil = 0; p.nextBlinkAt = performance.now() + rand(2000, 3000); state.pointer.x = p.x; state.pointer.y = p.y; state.pointer.active = false;
+      state.pathPoints = []; state.whirlpool = null; state.currentElement = null; state.elementCooldown = 0;
+      state.minions = []; state.currentForm = "normal"; state.formCooldown = 0;
+      for (let i = 0; i < 12 + Math.round(level.bigFishRatio * 10); i++) spawnFish();
+      const initObs = Math.min(level.obstacleConfig?.maxCount || 0, level.id === "level5" ? 2 : 1);
+      const now = performance.now();
+      for (let i = 0; i < initObs; i++) spawnObstacle(now);
+      state.running = true; resultModal.hide(); setStatus(`Đã vào ${level.title}. Chúc bạn săn mồi thành công!`);
+    }
+
+    function drawStarShape(x, y, outer, inner, color, alpha = 1) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = color; ctx.globalAlpha = alpha; ctx.beginPath(); for (let i = 0; i < 5; i++) { const oA = (Math.PI * 2 * i) / 5 - Math.PI / 2, iA = oA + Math.PI / 5; const ox = Math.cos(oA) * outer, oy = Math.sin(oA) * outer, ix = Math.cos(iA) * inner, iy = Math.sin(iA) * inner; if (i === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy); ctx.lineTo(ix, iy); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+
+    function spawnEatEffects(x, y, text = "+1", color = "#a7fff2") {
+      for (let i = 0; i < 10; i++) {
+        state.particles.push({
+          x: x + rand(-8, 8),
+          y: y + rand(-8, 8),
+          vx: rand(-85, 85),
+          vy: rand(-130, -25),
+          life: rand(0.45, 0.9),
+          ttl: 0.9,
+          size: rand(1.8, 4.2),
+          color: i % 2 === 0 ? "#ffe98b" : "#9ef8ff"
+        });
+      }
+      state.floatingTexts.push({
+        x, y: y - 8, text, vy: -34,
+        life: 0.9, ttl: 0.9, color
+      });
+    }
+
+    function eatFish(index) { 
+      if (state.gameOver) return; 
+      const fish = state.fishes[index]; 
+      if (!fish) return; 
+      spawnEatEffects(fish.x, fish.y, "+1", "#9bf2d2"); 
+      playSfx("eat"); 
+      state.score += Math.max(5, Math.round(fish.size * 4)); 
+      state.eatenFish++; 
+      state.player.size = clamp(state.player.size + Math.max(0.85, fish.size * 0.09), 16, 175); 
+      state.fishes.splice(index, 1); 
+      const level = getCurrentLevelConfig(); 
+      if (level && level.targetFish && state.eatenFish >= level.targetFish) {
+        triggerLevelEnd(true, "🎉 CHIẾN THẮNG! Bạn có muốn chơi tiếp không?"); 
+      }
+    }
+
+    function updateVisualEffects(dt) { 
+      for (let i = state.particles.length - 1; i >= 0; i--) { 
+        const p = state.particles[i]; p.life -= dt; if (p.life <= 0) { state.particles.splice(i, 1); continue; } 
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; 
+      } 
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) { 
+        const t = state.floatingTexts[i]; t.life -= dt; if (t.life <= 0) { state.floatingTexts.splice(i, 1); continue; } 
+        t.y += t.vy * dt; 
+      } 
+    }
+
+    function drawVisualEffects() { 
+      for (const p of state.particles) { drawStarShape(p.x, p.y, p.size, p.size * 0.45, p.color, clamp(p.life / p.ttl, 0, 1)); } 
+      for (const t of state.floatingTexts) { const a = clamp(t.life / t.ttl, 0, 1); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = t.color; ctx.font = "bold 20px Montserrat, Arial, sans-serif"; ctx.textAlign = "center"; ctx.fillText(t.text, t.x, t.y); ctx.restore(); } 
+    }
+
+    function triggerLevelEnd(isWin, message) { 
+      if (state.gameOver) return; state.gameOver = true; state.running = false; 
+      const slowdown = () => { state.timeScale = Math.max(0.1, state.timeScale * 0.85); if (state.timeScale > 0.11) requestAnimationFrame(slowdown); }; 
+      state.timeScale = 1; slowdown(); 
+      const level = getCurrentLevelConfig(); 
+      const goalText = level ? (level.targetFish ? `${state.eatenFish}/${level.targetFish}` : `${state.eatenFish} con`) : `${state.eatenFish}/--`; 
+      const timerText = state.activeTimeLimitSec ? ` | Thời gian còn: ${formatCountdown(state.levelTimeLeftMs || 0)}` : ""; 
+      resultTitle.style.animation = 'none'; resultTitle.offsetHeight; resultTitle.style.animation = isWin ? 'countdownPop 0.6s ease-out' : 'shake 0.5s'; 
+      resultTitle.textContent = isWin ? "🎉 CHIẾN THẮNG!" : "💀 THUA CUỘC!"; 
+      let finalMsg = `${message} Đã ăn ${goalText} cá | Điểm ${state.score}.${timerText}`; 
+      if (isWin) { const lvlId = currentLevel; const curHigh = state.highScores[lvlId] || 0; if (state.score > curHigh) { state.highScores[lvlId] = state.score; finalMsg += ` | 🏆 Kỷ lục mới: ${state.score}!`; } } 
+      gameOverText.textContent = finalMsg; setStatus(isWin ? "Bạn đã hoàn thành màn chơi." : message); 
+      setTimeout(() => resultModal.show(), 300); 
+    }
+
+    function triggerGameOver(reason = "💀 THUA CUỘC! Hãy thử lại nhé!") { triggerLevelEnd(false, reason); }
+
+    function tryDash(now) { const p = state.player; if (now < p.dashCooldownUntil) return; p.dashUntil = now + 500; p.dashCooldownUntil = now + 1600; }
+
+    function trySuction(now) { const p = state.player; if (now < p.suctionCooldownUntil) return; p.suctionUntil = now + 800; p.suctionCooldownUntil = now + 3000; }
+
+    function trySkill(now) {
+      const p = state.player;
+      if (state.mode !== "mode1") return;
+      if (now < p.skillCooldownUntil) return;
+      
+      p.skillUntil = now + 3000;
+      p.skillCooldownUntil = now + 8000;
+      p.invincible = true;
+      p.originalSize = p.size;
+      p.size = clamp(p.size * 1.5, 30, 175);
+      
+      playSfx("skill");
+      setStatus("🤟 KỸ NĂNG ROCK SIGN KÍCH HOẠT! Tăng size & miễn nhiễm trong 3 giây!");
+      
+      for (let i = 0; i < 20; i++) {
+        state.particles.push({
+          x: p.x + rand(-30, 30),
+          y: p.y + rand(-30, 30),
+          vx: rand(-120, 120),
+          vy: rand(-120, 120),
+          life: rand(0.6, 1.2),
+          ttl: 1.2,
+          size: rand(3, 6),
+          color: i % 2 === 0 ? "#ff6b9d" : "#c44dff"
+        });
+      }
+    }
+
+    function castElement(now, element) {
+      if (state.mode !== "mode2") return;
+      if (now < state.elementCooldown) return;
+      
+      const p = state.player;
+      state.elementCooldown = now + 2000;
+      
+      if (element === "fire") {
+        playSfx("fire");
+        setStatus("🔥 CẦU LỬA! Gây choáng cá lớn trong 2 giây!");
+        for (const f of state.fishes) {
+          if (f.fishType === "large") {
+            f.stunUntil = now + 2000;
+          }
+        }
+        for (let i = 0; i < 15; i++) {
+          state.particles.push({
+            x: p.x + rand(-40, 40), y: p.y + rand(-40, 40),
+            vx: rand(-150, 150), vy: rand(-150, 150),
+            life: rand(0.5, 1), ttl: 1, size: rand(3, 7),
+            color: "#ff6b35"
+          });
+        }
+      } else if (element === "ice") {
+        playSfx("ice");
+        setStatus("❄️ BĂNG GIÁ! Đóng băng cá lớn trong 3 giây!");
+        for (const f of state.fishes) {
+          if (f.fishType === "large") {
+            f.frozenUntil = now + 3000;
+            f.originalVx = f.vx; f.originalVy = f.vy;
+          }
+        }
+        for (let i = 0; i < 15; i++) {
+          state.particles.push({
+            x: p.x + rand(-40, 40), y: p.y + rand(-40, 40),
+            vx: rand(-100, 100), vy: rand(-100, 100),
+            life: rand(0.5, 1), ttl: 1, size: rand(2, 5),
+            color: "#87ceeb"
+          });
+        }
+      } else if (element === "lightning") {
+        playSfx("lightning");
+        setStatus("⚡ LƯỚI ĐIỆN! Bắt nhiều cá một lúc!");
+        let caught = 0;
+        for (let i = state.fishes.length - 1; i >= 0; i--) {
+          const f = state.fishes[i];
+          if (f.size < p.size * 0.98 && Math.random() < 0.5) {
+            eatFish(i);
+            caught++;
+          }
+        }
+        for (let i = 0; i < 20; i++) {
+          state.particles.push({
+            x: p.x + rand(-50, 50), y: p.y + rand(-50, 50),
+            vx: rand(-200, 200), vy: rand(-200, 200),
+            life: rand(0.3, 0.8), ttl: 0.8, size: rand(2, 4),
+            color: "#ffd700"
+          });
+        }
+        setStatus(`⚡ Đã bắt ${caught} con cá!`);
+      }
+    }
+
+    function summonMinion() {
+      if (state.mode !== "mode3") return;
+      if (state.minions.length >= 3) return;
+      
+      const p = state.player;
+      const minion = {
+        x: p.x + rand(-50, 50),
+        y: p.y + rand(-50, 50),
+        size: 15,
+        target: null
+      };
+      state.minions.push(minion);
+      setStatus(`🐟 Triệu hồi cá vệ tinh! (${state.minions.length}/3)`);
+    }
+
+    function transformForm(now, form) {
+      if (state.mode !== "mode3") return;
+      if (now < state.formCooldown) return;
+      
+      state.formCooldown = now + 5000;
+      const p = state.player;
+      
+      if (form === "shark") {
+        state.currentForm = "shark";
+        p.size = clamp(p.size * 1.3, 30, 175);
+        setStatus("🦈 BIẾN HÌNH CÁ MẬP! Tăng sát thương và kích thước!");
+      } else if (form === "ray") {
+        state.currentForm = "ray";
+        p.speedLimitFactor = 1.5;
+        setStatus("🦈 BIẾN HÌNH CÁ ĐUỐI! Tăng tốc độ di chuyển!");
+      } else if (form === "puffer") {
+        state.currentForm = "puffer";
+        p.size = clamp(p.size * 1.5, 40, 175);
+        setStatus("🐡 BIẾN HÌNH CÁ NÓC! Phình to và miễn nhiễm sát thương!");
+      }
+      
+      setTimeout(() => {
+        if (state.currentForm !== "normal") {
+          state.currentForm = "normal";
+          p.speedLimitFactor = 1;
+          setStatus("Trở về hình dạng bình thường.");
+        }
+      }, 4000);
+    }
+
+    async function ensureVisionReady() { 
+      if (state.handLandmarker) return; 
+      await transition.showLoader('Đang tải MediaPipe...'); 
+      const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"); 
+      const baseModel = { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "GPU" }; 
+      try { state.handLandmarker = await HandLandmarker.createFromOptions(vision, { baseOptions: baseModel, runningMode: "VIDEO", numHands: 1 }); } 
+      catch (e) { baseModel.delegate = "CPU"; state.handLandmarker = await HandLandmarker.createFromOptions(vision, { baseOptions: baseModel, runningMode: "VIDEO", numHands: 1 }); } 
+      setStatus("MediaPipe đã sẵn sàng."); 
+    }
+
+    async function ensureWebcamReady() { 
+      if (state.stream) return; 
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Trình duyệt không hỗ trợ webcam."); 
+      await transition.showLoader('Đang kết nối webcam...'); 
+      state.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30, max: 60 } }, audio: false }); 
+      webcam.srcObject = state.stream; 
+      await webcam.play(); 
+      setStatus("Webcam đã kết nối."); 
+    }
+
+    function updateVision(now) { 
+      if (!state.handLandmarker || webcam.readyState < 2 || now - state.lastVisionAt < 33 || webcam.currentTime === state.lastVideoTime) return; 
+      state.lastVisionAt = now; 
+      state.lastVideoTime = webcam.currentTime; 
+      const result = state.handLandmarker.detectForVideo(webcam, now); 
+      if (!result.landmarks?.length) { 
+        state.hand.found = false; state.hand.fist = false; state.hand.openPalm = false; 
+        state.hand.pinch = false; state.hand.rockSign = false; state.hand.vulcan = false; state.hand.twoFingers = false;
+        state.hand.gesture = "Không thấy tay"; 
+        return; 
+      } 
+      const lm = result.landmarks[0]; 
+      const wrist = normalizeToCanvas(lm[0]), index = normalizeToCanvas(lm[8]); 
+      state.hand.found = true; 
+      state.hand.wristX = lerp(state.hand.wristX || wrist.x, wrist.x, 0.4); 
+      state.hand.wristY = lerp(state.hand.wristY || wrist.y, wrist.y, 0.4); 
+      state.hand.indexX = lerp(state.hand.indexX || index.x, index.x, 0.45); 
+      state.hand.indexY = lerp(state.hand.indexY || index.y, index.y, 0.45); 
+      const ref = Math.max(0.02, distance2D(lm[0], lm[9])); 
+      let ext = 0, fold = 0; 
+      for (const [tip, pip] of [[8,6],[12,10],[16,14],[20,18]]) { 
+        const ratio = distance2D(lm[tip], lm[0]) / Math.max(0.0001, distance2D(lm[pip], lm[0])); 
+        if (ratio > 1.28) ext++; 
+        if (ratio < 1.08) fold++; 
+      } 
+      const pinchRatio = distance2D(lm[4], lm[8]) / ref; 
+      state.hand.pinch = pinchRatio < 0.55; 
+      state.hand.openPalm = ext >= 4 && !state.hand.pinch; 
+      state.hand.fist = fold >= 3 && pinchRatio < 0.95;
+      
+      const thumbExtended = distance2D(lm[4], lm[2]) > distance2D(lm[2], lm[0]) * 0.6;
+      const indexExtended = distance2D(lm[8], lm[5]) > distance2D(lm[5], lm[0]) * 0.7;
+      const pinkyExtended = distance2D(lm[20], lm[17]) > distance2D(lm[17], lm[0]) * 0.6;
+      const middleFolded = distance2D(lm[12], lm[9]) < distance2D(lm[9], lm[0]) * 0.5;
+      const ringFolded = distance2D(lm[16], lm[13]) < distance2D(lm[13], lm[0]) * 0.5;
+      
+      state.hand.rockSign = thumbExtended && indexExtended && pinkyExtended && middleFolded && ringFolded;
+      
+      const middleExtended = distance2D(lm[12], lm[9]) > distance2D(lm[9], lm[0]) * 0.7;
+      const ringExtended = distance2D(lm[16], lm[13]) > distance2D(lm[13], lm[0]) * 0.6;
+      state.hand.vulcan = indexExtended && middleFolded && ringFolded && pinkyExtended;
+      state.hand.twoFingers = indexExtended && middleExtended && !ringExtended && !pinkyExtended;
+    }
+
+    function applyModeControls(now) { 
+      const p = state.player; 
+      
+      if (state.mode === "mode1" && now > p.skillUntil && p.invincible) {
+        p.invincible = false;
+        p.size = p.originalSize;
+        setStatus("Kỹ năng Rock Sign đã kết thúc.");
+      }
+      
+      p.speedLimitFactor = 1; 
+      if (state.webcamFallback) { 
+        p.targetX = state.pointer.active ? state.pointer.x : p.x; 
+        p.targetY = state.pointer.active ? state.pointer.y : p.y; 
+        state.hand.gesture = "Điều khiển chuột (không webcam)"; 
+        return; 
+      } 
+      if (now < p.stunUntil) { 
+        p.targetX = p.x; p.targetY = p.y; 
+        state.hand.gesture = "Đang choáng"; 
+        return; 
+      } 
+      if (!state.hand.found) { 
+        if (state.pointer.active) { 
+          p.targetX = state.pointer.x; p.targetY = state.pointer.y; 
+          state.hand.gesture = "Chuột (chưa nhận tay)"; 
+        } else state.hand.gesture = "Không thấy tay — đưa tay vào khung hoặc dùng chuột"; 
+        return; 
+      } 
+      
+      if (state.mode === "mode1") { 
+        p.targetX = state.hand.wristX; 
+        p.targetY = state.hand.wristY; 
+        if (state.hand.rockSign) { 
+          trySkill(now); 
+          state.hand.gesture = "🤟 Rock Sign - Kích hoạt Skill!"; 
+        } else if (state.hand.fist) { 
+          tryDash(now); 
+          state.hand.gesture = "Nắm tay - Dash"; 
+        } else if (state.hand.openPalm) { 
+          p.speedLimitFactor = 0.46; 
+          state.hand.gesture = "Xòe tay - Bơi chậm"; 
+        } else state.hand.gesture = "Theo cổ tay"; 
+      } else if (state.mode === "mode2") { 
+        // Pháp sư: Vẽ đường đi
+        if (state.pointer.active || state.hand.found) {
+          state.pathPoints.push({ x: state.hand.indexX, y: state.hand.indexY });
+          if (state.pathPoints.length > 20) state.pathPoints.shift();
+        }
+        
+        if (state.pathPoints.length > 0) {
+          const target = state.pathPoints[state.pathPoints.length - 1];
+          p.targetX = target.x;
+          p.targetY = target.y;
+        }
+        
+        // Kiểm tra vẽ vòng tròn
+        if (state.pathPoints.length > 10) {
+          const start = state.pathPoints[0];
+          const end = state.pathPoints[state.pathPoints.length - 1];
+          if (distance2D(start, end) < 50) {
+            state.whirlpool = { x: p.x, y: p.y, radius: 100, until: now + 3000 };
+            state.pathPoints = [];
+            setStatus("🌪️ XOÁY NƯỚC! Hút cá nhỏ vào!");
+          }
+        }
+        
+        // Chọn nguyên tố
+        const thumbExtended = state.hand.rockSign;
+        if (state.hand.pinch) {
+          castElement(now, "fire");
+          state.hand.gesture = "🔥 Lửa - Gây choáng";
+        } else if (state.hand.rockSign) {
+          castElement(now, "ice");
+          state.hand.gesture = "❄️ Băng - Đóng băng";
+        } else if (state.hand.twoFingers) {
+          castElement(now, "lightning");
+          state.hand.gesture = "⚡ Sét - Bắt cá";
+        } else {
+          state.hand.gesture = "Vẽ đường - Vòng tròn tạo xoáy";
+        }
+      } else if (state.mode === "mode3") { 
+        // Chiến binh: Chỉ tay di chuyển
+        p.targetX = state.hand.indexX;
+        p.targetY = state.hand.indexY;
+        
+        if (state.hand.openPalm) {
+          summonMinion();
+          state.hand.gesture = "👐 Triệu hồi cá vệ tinh";
+        } else if (state.hand.twoFingers) {
+          transformForm(now, "shark");
+          state.hand.gesture = "🦈 Cá mập";
+        } else if (state.hand.vulcan) {
+          transformForm(now, "ray");
+          state.hand.gesture = "🦈 Cá đuối";
+        } else if (state.hand.fist) {
+          transformForm(now, "puffer");
+          state.hand.gesture = "🐡 Cá nóc";
+        } else {
+          state.hand.gesture = "Chỉ tay di chuyển";
+        }
+      } 
+    }
+
+    function updatePlayer(dt, now) { 
+      const p = state.player; 
+      if (now < p.stunUntil) { p.vx = 0; p.vy = 0; return; } 
+      const isDashing = state.mode === "mode1" && now < p.dashUntil; 
+      const slowed = now < p.slowUntil; 
+      let maxSpeed = 240 * p.speedLimitFactor; 
+      if (state.mode === "mode2") maxSpeed = 200; 
+      if (state.mode === "mode3") maxSpeed = 220; 
+      if (isDashing) maxSpeed = 690; 
+      if (slowed) maxSpeed *= 0.5; 
+      const dx = p.targetX - p.x, dy = p.targetY - p.y, dist = Math.hypot(dx, dy); 
+      if (dist > 1) { 
+        const dVx = (dx / dist) * maxSpeed, dVy = (dy / dist) * maxSpeed; 
+        const accel = isDashing ? 3200 : slowed ? 1050 : 1700; 
+        p.vx += clamp(dVx - p.vx, -accel * dt, accel * dt); 
+        p.vy += clamp(dVy - p.vy, -accel * dt, accel * dt); 
+      } 
+      p.vx *= Math.exp(-2.6 * dt); 
+      p.vy *= Math.exp(-2.6 * dt); 
+      p.x += p.vx * dt; 
+      p.y += p.vy * dt; 
+      p.x = clamp(p.x, p.size, state.width - p.size); 
+      p.y = clamp(p.y, p.size, state.height - p.size); 
+    }
+
+    function updateFishes(dt, now) { 
+      const p = state.player; 
+      
+      // Xử lý xoáy nước
+      if (state.whirlpool && now < state.whirlpool.until) {
+        for (const f of state.fishes) {
+          const d = distance2D(f, state.whirlpool);
+          if (d < state.whirlpool.radius && f.size < p.size) {
+            const angle = Math.atan2(state.whirlpool.y - f.y, state.whirlpool.x - f.x);
+            f.vx += Math.cos(angle) * 300 * dt;
+            f.vy += Math.sin(angle) * 300 * dt;
+          }
+        }
+      } else {
+        state.whirlpool = null;
+      }
+      
+      // Xử lý minion
+      for (const m of state.minions) {
+        let closestDist = Infinity;
+        let closestFish = null;
+        for (const f of state.fishes) {
+          if (f.size < p.size * 0.8) {
+            const d = distance2D(m, f);
+            if (d < closestDist) {
+              closestDist = d;
+              closestFish = f;
+            }
+          }
+        }
+        if (closestFish) {
+          const angle = Math.atan2(closestFish.y - m.y, closestFish.x - m.x);
+          m.vx = Math.cos(angle) * 150;
+          m.vy = Math.sin(angle) * 150;
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          
+          if (distance2D(m, closestFish) < 20) {
+            const idx = state.fishes.indexOf(closestFish);
+            if (idx >= 0) {
+              eatFish(idx);
+              m.x = p.x + rand(-50, 50);
+              m.y = p.y + rand(-50, 50);
+            }
+          }
+        } else {
+          const angle = Math.atan2(p.y - m.y, p.x - m.x);
+          m.x += Math.cos(angle) * 100 * dt;
+          m.y += Math.sin(angle) * 100 * dt;
+        }
+      }
+      
+      const suctionActive = state.mode === "mode3" && now < p.suctionUntil; 
+      const suctionRadius = p.size * 2; 
+      const schoolCenters = new Map(); 
+      for (const f of state.fishes) { 
+        if (f.fishType !== "small" || !f.schoolId) continue; 
+        const k = f.schoolId; 
+        const c = schoolCenters.get(k) || { x: 0, y: 0, vx: 0, vy: 0, c: 0 }; 
+        c.x += f.x; c.y += f.y; c.vx += f.vx; c.vy += f.vy; c.c++; 
+        schoolCenters.set(k, c); 
+      } 
+      for (const c of schoolCenters.values()) { 
+        c.x /= c.c; c.y /= c.c; c.vx /= c.c; c.vy /= c.c; 
+      } 
+      for (let i = state.fishes.length - 1; i >= 0; i--) { 
+        const f = state.fishes[i]; 
+        
+        // Xử lý đóng băng
+        if (f.frozenUntil && now < f.frozenUntil) {
+          f.vx = 0; f.vy = 0;
+          continue;
+        } else if (f.frozenUntil) {
+          f.vx = f.originalVx || 0;
+          f.vy = f.originalVy || 0;
+          f.frozenUntil = 0;
+        }
+        
+        // Xử lý choáng
+        if (f.stunUntil && now < f.stunUntil) {
+          continue;
+        }
+        
+        if (f.fishType === "small" && f.schoolId && schoolCenters.has(f.schoolId)) { 
+          const c = schoolCenters.get(f.schoolId); 
+          f.vx += (c.vx - f.vx) * 0.45 * dt; 
+          f.vy += (c.vy - f.vy) * 0.45 * dt; 
+          f.vx += (c.x - f.x) * 0.16 * dt; 
+          f.vy += (c.y - f.y) * 0.16 * dt; 
+        } else if (f.fishType === "large") { 
+          const dx = p.x - f.x, dy = p.y - f.y, dTrack = Math.hypot(dx, dy); 
+          if (dTrack < 170 && dTrack > 0.1) { 
+            f.vx += (dx / dTrack) * 55 * dt; 
+            f.vy += (dy / dTrack) * 55 * dt; 
+          } 
+        } 
+        f.wobble += f.wobbleSpeed * dt; 
+        f.x += f.vx * dt; 
+        f.y += f.vy * dt + Math.sin(f.wobble) * f.wobbleAmp; 
+        f.vx *= Math.exp(-0.12 * dt); 
+        f.vy *= Math.exp(-0.12 * dt); 
+        if (f.x < -140 || f.x > state.width + 140 || f.y < -140 || f.y > state.height + 140) { 
+          state.fishes.splice(i, 1); 
+          continue; 
+        } 
+        if (suctionActive && f.size < p.size) { 
+          const dxPull = p.x - f.x, dyPull = p.y - f.y, distPull = Math.hypot(dxPull, dyPull); 
+          if (distPull > 0.1 && distPull < suctionRadius) { 
+            const force = (1 - distPull / suctionRadius) * 960; 
+            f.vx += (dxPull / distPull) * force * dt; 
+            f.vy += (dyPull / distPull) * force * dt; 
+          } 
+        } 
+        const d = Math.hypot(f.x - p.x, f.y - p.y); 
+        if (d < (p.size + f.size) * 0.88) { 
+          if (f.size < p.size * 0.98) { 
+            eatFish(i); 
+            if (state.gameOver) return; 
+          } else { 
+            const isInvincible = (state.mode === "mode1" && now < p.skillUntil) || (state.mode === "mode3" && state.currentForm === "puffer");
+            if (isInvincible) {
+              const dx = f.x - p.x, dy = f.y - p.y, dist = Math.hypot(dx, dy) || 1;
+              f.x = p.x + (dx / dist) * (p.size + f.size) * 0.9;
+              f.y = p.y + (dy / dist) * (p.size + f.size) * 0.9;
+              f.vx = dx / dist * 200;
+              f.vy = dy / dist * 200;
+            } else {
+              triggerImpactShake(now, 360, 11); 
+              playSfx("hit"); 
+              triggerGameOver("💀 THUA CUỘC! Bạn va chạm với cá lớn hơn."); 
+              return; 
+            }
+          } 
+        } 
+      } 
+      state.spawnTimer += dt; 
+      const level = getCurrentLevelConfig(); 
+      const spawnInt = level ? clamp(0.64 / level.fishSpeedMultiplier, 0.32, 0.8) : 0.48; 
+      const maxFishBase = level ? 16 + Math.round(level.bigFishRatio * 10) : 18; 
+      const maxFish = maxFishBase + Math.floor(state.score / 260); 
+      if (state.spawnTimer > spawnInt && state.fishes.length < maxFish) { 
+        spawnFish({ allowSchool: true }); 
+        state.spawnTimer = 0; 
+      } 
+    }
+
+    function drawFishWithTail(entity, now, isPlayer = false) { 
+      const heading = Math.atan2(entity.vy, entity.vx || 0.0001); 
+      const size = entity.size; 
+      const wobble = entity.wobble || 0; 
+      const tailSwing = Math.sin(now * 0.012 + wobble * 1.7) * 0.45; 
+      const finSwing = Math.sin(now * 0.008 + wobble) * 0.2; 
+      ctx.save(); 
+      ctx.translate(entity.x, entity.y); 
+      ctx.rotate(heading); 
+      let bodyColor = "#5ac8fa", darkColor = "#257ab4"; 
+      if (isPlayer) { 
+        const hue = mapRange(size, 16, 175, 32, 15); 
+        bodyColor = `hsl(${hue} 97% 54%)`; 
+        darkColor = `hsl(${Math.max(7, hue - 8)} 95% 43%)`;
+        
+        if (state.mode === "mode3" && state.currentForm === "shark") {
+          bodyColor = "#4682b4";
+        } else if (state.mode === "mode3" && state.currentForm === "ray") {
+          bodyColor = "#7b68ee";
+        } else if (state.mode === "mode3" && state.currentForm === "puffer") {
+          bodyColor = "#ffa500";
+        }
+      } else if (entity.fishType === "small") { 
+        bodyColor = "#3edc6d"; darkColor = "#1b8f46"; 
+      } else if (entity.fishType === "medium") { 
+        bodyColor = "#ffd54f"; darkColor = "#d89f1d"; 
+      } else if (entity.fishType === "large") { 
+        bodyColor = "#f04e4e"; darkColor = "#be2d2d"; 
+      } 
+      
+      // Hiệu ứng đóng băng
+      if (entity.frozenUntil && now < entity.frozenUntil) {
+        bodyColor = "#87ceeb";
+        darkColor = "#4682b4";
+      }
+      
+      ctx.save(); 
+      ctx.translate(-size * 1.2, 0); 
+      ctx.rotate(tailSwing); 
+      ctx.fillStyle = darkColor; 
+      ctx.beginPath(); 
+      ctx.moveTo(0, 0); 
+      ctx.lineTo(-size * 0.95, size * 0.68); 
+      ctx.lineTo(-size * 0.95, -size * 0.68); 
+      ctx.closePath(); 
+      ctx.fill(); 
+      ctx.restore(); 
+      ctx.fillStyle = bodyColor; 
+      ctx.beginPath(); 
+      ctx.ellipse(0, 0, size * 1.27, size, 0, 0, Math.PI * 2); 
+      ctx.fill(); 
+      ctx.fillStyle = darkColor; 
+      ctx.beginPath(); 
+      ctx.moveTo(-size * 0.25, 0); 
+      ctx.lineTo(-size * 0.88, size * 0.35); 
+      ctx.lineTo(-size * 0.88, -size * 0.35); 
+      ctx.closePath(); 
+      ctx.fill(); 
+      ctx.save(); 
+      ctx.translate(size * 0.12, -size * 0.34); 
+      ctx.rotate(finSwing); 
+      ctx.fillStyle = darkColor; 
+      ctx.beginPath(); 
+      ctx.moveTo(0, 0); 
+      ctx.lineTo(size * 0.55, -size * 0.36); 
+      ctx.lineTo(size * 0.85, 0); 
+      ctx.closePath(); 
+      ctx.fill(); 
+      ctx.restore(); 
+      ctx.fillStyle = "rgba(255,255,255,0.35)"; 
+      ctx.beginPath(); 
+      ctx.ellipse(size * 0.25, -size * 0.36, size * 0.45, size * 0.25, -0.35, 0, Math.PI * 2); 
+      ctx.fill(); 
+      if (!isPlayer && entity.fishType === "medium") { 
+        ctx.strokeStyle = "rgba(147, 105, 14, 0.85)"; 
+        ctx.lineWidth = Math.max(1.2, size * 0.09); 
+        for (let s = -1; s <= 1; s++) { 
+          ctx.beginPath(); 
+          ctx.moveTo(-size * 0.2 + s * size * 0.35, -size * 0.72); 
+          ctx.lineTo(-size * 0.35 + s * size * 0.35, size * 0.72); 
+          ctx.stroke(); 
+        } 
+      } 
+      if (!isPlayer && entity.fishType === "large") { 
+        ctx.fillStyle = "#fff"; 
+        for (let t = 0; t < 5; t++) { 
+          const px = size * 0.35 - t * size * 0.2; 
+          ctx.beginPath(); 
+          ctx.moveTo(px, size * 0.2); 
+          ctx.lineTo(px - size * 0.08, size * 0.42); 
+          ctx.lineTo(px + size * 0.08, size * 0.42); 
+          ctx.closePath(); 
+          ctx.fill(); 
+        } 
+      } 
+      ctx.fillStyle = "#fff"; 
+      ctx.beginPath(); 
+      ctx.arc(size * 0.55, -size * 0.22, size * (isPlayer ? 0.22 : 0.18), 0, Math.PI * 2); 
+      ctx.fill(); 
+      const blink = isFishBlinking(entity, now); 
+      ctx.fillStyle = "#13263f"; 
+      ctx.beginPath(); 
+      if (blink) ctx.rect(size * 0.45, -size * 0.22, size * 0.3, size * 0.03); 
+      else ctx.arc(size * 0.6, -size * 0.2, size * 0.08, 0, Math.PI * 2); 
+      ctx.fill(); 
+      if (isPlayer) { 
+        if ((state.mode === "mode1" && now < state.player.skillUntil) || (state.mode === "mode3" && state.currentForm === "puffer")) {
+          ctx.strokeStyle = "rgba(255, 215, 0, 0.8)";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(-size * 0.1, 0, size * 1.6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(196, 77, 255, 0.6)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(-size * 0.1, 0, size * 1.8, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = "rgba(255,255,255,0.88)"; 
+          ctx.lineWidth = 2; 
+          ctx.beginPath(); 
+          ctx.arc(-size * 0.1, 0, size * 1.48, 0, Math.PI * 2); 
+          ctx.stroke(); 
+        }
+      } 
+      ctx.restore(); 
+    }
+
+    function drawSuctionEffect(now) { 
+      const p = state.player; 
+      if (!(state.mode === "mode3" && now < p.suctionUntil)) return; 
+      const t = (p.suctionUntil - now) / 800; 
+      ctx.save(); 
+      ctx.beginPath(); 
+      ctx.arc(p.x, p.y, p.size * 2, 0, Math.PI * 2); 
+      ctx.strokeStyle = `rgba(126, 250, 255, ${0.22 + t * 0.45})`; 
+      ctx.lineWidth = 2.6; 
+      ctx.setLineDash([8, 7]); 
+      ctx.stroke(); 
+      ctx.restore(); 
+    }
+
+    function drawPath() {
+      if (state.mode !== "mode2" || state.pathPoints.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = "rgba(72, 202, 228, 0.6)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(state.pathPoints[0].x, state.pathPoints[0].y);
+      for (let i = 1; i < state.pathPoints.length; i++) {
+        ctx.lineTo(state.pathPoints[i].x, state.pathPoints[i].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawWhirlpool(now) {
+      if (!state.whirlpool || now > state.whirlpool.until) return;
+      const t = (state.whirlpool.until - now) / 3000;
+      ctx.save();
+      ctx.translate(state.whirlpool.x, state.whirlpool.y);
+      ctx.strokeStyle = `rgba(72, 202, 228, ${0.3 + t * 0.3})`;
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, state.whirlpool.radius * (0.7 + i * 0.15), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawMinions(now) {
+      for (const m of state.minions) {
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        ctx.fillStyle = "#ffd700";
+        ctx.beginPath();
+        ctx.arc(0, 0, m.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(-3, -3, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#000";
+        ctx.beginPath();
+        ctx.arc(-4, -4, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function render(now) { 
+      const dangerShake = state.dangerPulse > 0.18 ? state.dangerPulse * 6 : 0; 
+      const impactRemain = Math.max(0, state.impactShakeUntil - now); 
+      const impactShake = impactRemain > 0 ? state.impactShakeIntensity * clamp(impactRemain / 320, 0, 1) : 0; 
+      const shake = Math.max(dangerShake, impactShake); 
+      const shakeX = shake ? rand(-shake, shake) : 0, shakeY = shake ? rand(-shake, shake) : 0; 
+      ctx.save(); 
+      ctx.translate(shakeX, shakeY); 
+      drawAnimatedBackground(now); 
+      drawBubbles(); 
+      drawPath();
+      drawWhirlpool(now);
+      drawObstacles(now); 
+      drawSuctionEffect(now); 
+      for (const f of state.fishes) drawFishWithTail(f, now, false); 
+      drawMinions(now);
+      drawFishWithTail(state.player, now, true); 
+      drawVisualEffects(); 
+      if (now < state.player.stunUntil) { 
+        const ratio = (state.player.stunUntil - now) / 1500; 
+        const hx = state.player.x + state.player.size * 0.54, hy = state.player.y - state.player.size * 0.78; 
+        ctx.save(); 
+        ctx.beginPath(); 
+        ctx.arc(hx, hy, state.player.size * (0.72 + ratio * 0.22), 0, Math.PI * 2); 
+        ctx.strokeStyle = `rgba(255, 205, 124, ${0.34 + ratio * 0.42})`; 
+        ctx.lineWidth = 2.4; 
+        ctx.setLineDash([5, 6]); 
+        ctx.lineDashOffset = -now * 0.05; 
+        ctx.stroke(); 
+        for (let i = 0; i < 3; i++) { 
+          const a = now * 0.007 + (Math.PI * 2 * i) / 3; 
+          const rx = hx + Math.cos(a) * state.player.size * 0.76, ry = hy + Math.sin(a) * state.player.size * 0.52; 
+          ctx.beginPath(); 
+          ctx.arc(rx, ry, 3, 0, Math.PI * 2); 
+          ctx.fillStyle = `rgba(255, 223, 150, ${0.45 + ratio * 0.4})`; 
+          ctx.fill(); 
+        } 
+        ctx.restore(); 
+      } 
+      if (now < state.player.slowUntil) { 
+        ctx.save(); 
+        ctx.beginPath(); 
+        ctx.arc(state.player.x, state.player.y, state.player.size * 1.55, 0, Math.PI * 2); 
+        ctx.strokeStyle = "rgba(130, 224, 142, 0.45)"; 
+        ctx.lineWidth = 2; 
+        ctx.stroke(); 
+        ctx.restore(); 
+      } 
+      if (state.dangerPulse > 0.05) { 
+        const flash = 0.45 + 0.55 * Math.abs(Math.sin(now * 0.018)); 
+        ctx.save(); 
+        ctx.strokeStyle = `rgba(255, 82, 82, ${(0.18 + state.dangerPulse * 0.5) * flash})`; 
+        ctx.lineWidth = 6; 
+        ctx.strokeRect(3, 3, state.width - 6, state.height - 6); 
+        ctx.restore(); 
+      } 
+      ctx.restore(); 
+    }
+
+    function updateLevelTimer(now) { 
+      if (!state.activeTimeLimitSec || state.gameOver) return; 
+      const elapsed = now - state.levelStartedAt; 
+      const remainMs = Math.max(0, state.activeTimeLimitSec * 1000 - elapsed); 
+      state.levelTimeLeftMs = remainMs; 
+      if (remainMs <= 0) triggerGameOver("💀 THUA CUỘC! Bạn đã hết thời gian."); 
+    }
+
+    function updateHud(now) { 
+      const level = getCurrentLevelConfig(); 
+      scoreValue.textContent = String(state.score); 
+      sizeValue.textContent = state.player.size.toFixed(1); 
+      fpsValue.textContent = state.fps.toFixed(0); 
+      gestureValue.textContent = state.hand.gesture; 
+      const hearts = "❤".repeat(state.player.health) + "♡".repeat(Math.max(0, state.player.maxHealth - state.player.health)); 
+      healthValue.textContent = hearts || "♡"; 
+      healthValue.style.color = state.player.health <= 1 ? "#ff4f76" : "#ff708f"; 
+      sizeProgress.style.width = `${mapRange(state.player.size, 26, 175, 15, 100).toFixed(1)}%`; 
+      if (level) { 
+        const goalDisplay = level.targetFish ? `${state.eatenFish}/${level.targetFish}` : `${state.eatenFish} con`;
+        const goalText = level.targetFish ? `Mục tiêu: ${goalDisplay} con` : `Đã ăn: ${goalDisplay}`;
+        currentLevelValue.textContent = level.title; 
+        goalStatValue.textContent = goalDisplay; 
+        objectiveValue.textContent = `🎯 ${goalText}`; 
+        if (state.activeTimeLimitSec) { 
+          const remain = state.levelTimeLeftMs ?? state.activeTimeLimitSec * 1000; 
+          timerValue.textContent = `⏱️ Thời gian: ${formatCountdown(remain)}`; 
+          timeProgress.style.width = `${clamp(remain / (state.activeTimeLimitSec * 1000), 0, 1) * 100}%`; 
+        } else { 
+          timerValue.textContent = "⏱️ Thời gian: Không giới hạn"; 
+          timeProgress.style.width = "100%"; 
+        } 
+        obstacleValue.textContent = `⚠ Chướng ngại vật: ${state.obstacles.length}${state.dangerPulse > 0.2 ? " | CÁ MẬP ĐANG GẦN!" : ""}`; 
+        if (state.highScores[level.id]) objectiveValue.textContent += ` | 🏆 Kỷ lục: ${state.highScores[level.id]}`; 
+      } else { 
+        currentLevelValue.textContent = "--"; 
+        goalStatValue.textContent = "0/0"; 
+        objectiveValue.textContent = "🎯 Mục tiêu: 0/0 con"; 
+        timerValue.textContent = "⏱️ Thời gian: --"; 
+        timeProgress.style.width = "0%"; 
+        obstacleValue.textContent = "⚠ Chướng ngại vật: --"; 
+      } 
+      if (now < state.player.stunUntil) gestureValue.textContent = "Đang choáng - không thể di chuyển"; 
+      else if (now < state.player.slowUntil) gestureValue.textContent = `${state.hand.gesture} (bị làm chậm 50%)`; 
+      
+      if (state.mode === "mode1") {
+        if (now < state.player.skillUntil) skillValue.textContent = "🤟 Đang kích hoạt!";
+        else if (now < state.player.skillCooldownUntil) skillValue.textContent = `${((state.player.skillCooldownUntil - now) / 1000).toFixed(1)}s`;
+        else skillValue.textContent = "🤟 Sẵn sàng";
+      } else if (state.mode === "mode2") {
+        if (now < state.elementCooldown) skillValue.textContent = `${((state.elementCooldown - now) / 1000).toFixed(1)}s`;
+        else skillValue.textContent = "🔥❄️⚡ Sẵn sàng";
+      } else if (state.mode === "mode3") {
+        skillValue.textContent = `🐟 ${state.minions.length}/3`;
+      } else {
+        skillValue.textContent = "--";
+      }
+      
+      if (state.mode === "mode1") { 
+        if (now < state.player.dashUntil) dashValue.textContent = "Đang lao!"; 
+        else if (now < state.player.dashCooldownUntil) dashValue.textContent = `${((state.player.dashCooldownUntil - now) / 1000).toFixed(1)}s`; 
+        else dashValue.textContent = "Sẵn sàng"; 
+      } else dashValue.textContent = "--"; 
+      
+      if (state.mode === "mode3") {
+        suctionValue.textContent = state.currentForm !== "normal" ? state.currentForm : "Bình thường";
+      } else {
+        suctionValue.textContent = "--";
+      }
+    }
+
+    function gameLoop(now) { 
+      if (!state.lastFrameTime) state.lastFrameTime = now; 
+      let dt = Math.min((now - state.lastFrameTime) / 1000, 0.05); 
+      dt *= state.timeScale; 
+      state.lastFrameTime = now; 
+      updateVision(now); 
+      if (state.running) { 
+        applyModeControls(now); 
+        updatePlayer(dt, now); 
+        updateFishes(dt, now); 
+        updateObstacles(dt, now); 
+        handleObstacleCollision(now); 
+        updateLevelTimer(now); 
+      } else { 
+        state.dangerPulse = lerp(state.dangerPulse, 0, 0.15); 
+        dangerOverlay.style.opacity = `${clamp(state.dangerPulse * 0.95, 0, 0.85)}`; 
+      } 
+      updateBubbles(dt); 
+      updateVisualEffects(dt); 
+      state.fpsFrameCount++; 
+      state.fpsTimer += dt; 
+      if (state.fpsTimer >= 0.3) { 
+        state.fps = state.fpsFrameCount / state.fpsTimer; 
+        state.fpsFrameCount = 0; 
+        state.fpsTimer = 0; 
+      } 
+      render(now); 
+      updateHud(now); 
+      requestAnimationFrame(gameLoop); 
+    }
+
+    async function startGame(levelId = currentLevel, options = {}) { 
+      try { 
+        if (!levelConfigs[levelId]) { showLevelSelect(); setStatus("Hãy chọn màn chơi trước.", true); return; } 
+        currentLevel = levelId; 
+        state.timeAttackMode = !!options.timeAttack; 
+        setMode(modeSelect.value || defaultMode, false); 
+        await transition.showLoader('Đang tải màn chơi...'); 
+        await startMusicIfEnabled(); 
+        await ensureAudioContext(); 
+        try { 
+          await ensureVisionReady(); 
+          await ensureWebcamReady(); 
+          state.webcamFallback = false; 
+          webcam.classList.remove("hidden"); 
+          webcamToggleBtn.textContent = "📷"; 
+        } catch (e) { 
+          state.webcamFallback = true; 
+          webcam.classList.add("hidden"); 
+          setStatus(`Không thể dùng webcam: ${e.message}. Dùng chuột.`, true); 
+        } 
+        await transition.hideLoader(); 
+        if (!state.started) { 
+          state.started = true; 
+          await transition.transitionToGame(); 
+          resizeCanvas(); 
+          createBubbles(); 
+          resetGame(); 
+          requestAnimationFrame(gameLoop); 
+        } else { 
+          await transition.transitionToGame(); 
+          resetGame(); 
+        } 
+      } catch (e) { 
+        await transition.hideLoader(); 
+        showLevelSelect(); 
+        setStatus(`Không thể khởi động: ${e.message}`, true); 
+      } 
+    }
+
+    // ========== EVENT LISTENERS ==========
+    function initTooltips() { document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el)); }
+
+    levelCards.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-level]");
+      if (btn) startGame(btn.dataset.level, { timeAttack: false });
+    });
+
+    btnStartGame.addEventListener("click", () => { showLevelSelect(); setStatus("Chọn vùng biển để bắt đầu!"); });
+    btnBackMainFromLevels.addEventListener("click", () => goToMainMenu(false));
+    btnTimeAttack.addEventListener("click", () => { showLevelSelect(); setStatus("Chọn màn cho chế độ Tấn công thời gian!", false); state.timeAttackMode = true; });
+
+    chooseLevelBtn.addEventListener("click", () => { resultModal.hide(); goToLevelSelect(true); });
+    restartBtn.addEventListener("click", () => { resultModal.hide(); if (currentLevel) { resetGame(); state.running = true; state.gameOver = false; state.levelStartedAt = performance.now(); setStatus(`Đã chơi lại ${levelConfigs[currentLevel].title}. Chúc bạn may mắn!`); } else { goToLevelSelect(true); } });
+
+    btnRate.addEventListener("click", () => { window.open("#", "_blank"); setStatus("Cảm ơn bạn đã đánh giá! ⭐⭐⭐⭐⭐"); });
+    startBtn.addEventListener("click", () => { if (!currentLevel) { setStatus("Vui lòng chọn màn chơi trước!", true); return; } if (!state.running) { resetGame(); state.running = true; } });
+    applyModeBtn.addEventListener("click", () => { setMode(modeSelect.value); });
+    quickModeBtn.addEventListener("click", () => { cycleMode(); });
+    resetBtn.addEventListener("click", () => { if (currentLevel) { resetGame(); setStatus("Đã đặt lại màn chơi."); } });
+    backToMenuBtn.addEventListener("click", () => { goToLevelSelect(true); });
+    quickSelectLevelBtn.addEventListener("click", () => { goToLevelSelect(true); });
+    musicToggleBtn.addEventListener("click", toggleMusic);
+    quickMusicBtn.addEventListener("click", toggleMusic);
+    webcamToggleBtn.addEventListener("click", toggleWebcamVisibility);
+    togglePanelBtn.addEventListener("click", toggleControlPanel);
+
+    canvas.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY));
+    canvas.addEventListener("mouseenter", () => state.pointer.active = true);
+    canvas.addEventListener("mouseleave", () => state.pointer.active = false);
+    canvas.addEventListener("touchmove", (e) => { e.preventDefault(); const t = e.touches[0]; updatePointer(t.clientX, t.clientY); }, { passive: false });
+    canvas.addEventListener("touchstart", (e) => { e.preventDefault(); const t = e.touches[0]; updatePointer(t.clientX, t.clientY); state.pointer.active = true; }, { passive: false });
+    canvas.addEventListener("touchend", () => state.pointer.active = false);
+
+    saveCustomizeBtn.addEventListener("click", () => {
+      defaultMode = defaultModeSelect.value;
+      state.music.enabled = soundToggleSwitch.checked;
+      state.sfxEnabled = state.music.enabled;
+      updateMusicButtons();
+      if (state.music.enabled) startMusicIfEnabled();
+      else stopMusicLoop();
+      customizeModal.hide();
+      setStatus("Đã lưu tùy chỉnh.");
+    });
+
+    window.addEventListener("resize", () => { resizeCanvas(); createBubbles(); });
+    window.addEventListener("beforeunload", () => {
+      if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); }
+      stopMusicLoop();
+      if (state.handLandmarker) { state.handLandmarker.close(); }
+    });
+
+    // ========== KHỞI TẠO ==========
+    initTooltips();
+    buildLevelCards();
+    createParticles();
+    showMainMenu();
+    setStatus("Sẵn sàng chiến đấu! Mode 2: Pháp sư | Mode 3: Chiến binh");
+    setMode(defaultMode, false);
+  </script>
+</body>
+</html>
